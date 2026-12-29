@@ -2586,6 +2586,17 @@ input[type=checkbox]{accent-color:var(--ok)}
 
 .mp-paper,.mp-paper canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .h2-st.tk{width:26px;height:26px;padding:0;border-radius:50%;display:grid;place-items:center;background:#2fb35a;color:#fff}.h2-st.tk svg{width:15px;height:15px;margin:0}
+
+.mp-pps.narrow{background-image:repeating-linear-gradient(transparent 0 9px,rgba(150,120,60,.5) 9px 10px)}
+.mp-tfb{position:absolute;z-index:6;display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:14px;background:var(--pop,var(--ed));border:1px solid rgba(127,127,127,.22);box-shadow:0 10px 30px rgba(0,0,0,.22);max-width:calc(100% - 8px);overflow-x:auto;scrollbar-width:none}
+.mp-tfb>*{flex:none}.mp-tfb .fn-seg button{min-width:38px;padding:0 8px;font-size:15px}
+.mp-tfbb{min-width:34px;height:34px;padding:0 8px;border-radius:10px;font-size:16px;color:var(--ink);background:none}.mp-tfbb.on{background:rgba(201,162,74,.2);color:var(--gg,#c9a24a)}
+.mp-tfs{font-size:12px;font-weight:700;color:var(--mut);min-width:40px;text-align:center}
+.mp-tfd{height:34px;padding:0 14px;border-radius:10px;font-weight:800;color:#1b1608;background:var(--gg,#c9a24a);margin-left:4px}
+.mp-tfb .fn-cs{width:32px;height:32px}.mp-tfb .fn-cs i{width:20px;height:20px}
+
+.mp-selbar{flex-wrap:wrap;max-width:calc(100% - 8px)}.fn-sb.ic{min-width:32px;padding:0 8px;font-size:15px}.fn-sb.dng{color:#ff8a8a}.fn-sb.ok{background:var(--gg,#c9a24a);color:#1b1608}
+.fn-paste{height:32px;padding:0 14px;border-radius:10px;font-weight:800;font-size:13px;color:#1b1608;background:var(--gg,#c9a24a);margin-left:6px;flex:none}
 </style>
 <div id="scrim" hidden></div>
 <div id="toast" role="status"></div>
@@ -4608,7 +4619,8 @@ async function mindStreak() { const t = new Date(); let n = 0, best = 0, run = 0
  const s = new Date(t); s.setDate(s.getDate() - 365); for (let i = 0; i <= 365; i++) { const e = (await mindMonth(ym(s))).d[p2(s.getDate())]; if (e && mindDone(e).some(Boolean)) { run++; best = Math.max(best, run); } else run = 0; s.setDate(s.getDate() + 1); }
  return {n, best}; }
 /* ---------- Manifestation & Gratitude: one handwritten page per day, Freenotes-style tools ---------- */
-const MP = {W:1000, GAP:64, TOP:84, LM:84};
+const MP = {W:1000, GAP:64, TOP:84, LM:52};
+const mpGap = bg => bg === 'narrow' ? 44 : 64;
 const FN_COLS = ['#000000','#1c1c1e','#3a3a3c','#636366','#8e8e93','#c7c7cc','#e5e5ea','#ffffff','#5c0f1a','#a3122a','#e5484d','#ff6b6b','#ffa3a3','#7a2e0b','#c2410c','#ff8a3d','#ffb27a','#7a5a00','#b8860b','#e0a43a','#f5c542','#ffe066','#c9a24a','#a1673b','#0b4d2c','#1f7a3e','#2fb35a','#7ed38f','#0b6e4f','#12a594','#5ad1c0','#0b3d66','#1e6fd9','#30a2ff','#8fd3ff','#1e2a6e','#3e63dd','#8ea2ff','#3b1f6e','#6e56cf','#b39dff','#6b0f4a','#d6409f','#ff8cc6','#4a3428','#8b6b4a'];
 const FN_HLC = ['#ffe066','#ffd166','#9be89b','#7ee0c3','#8fd3ff','#b8c4ff','#ffb3d1','#ffc58f','#c9b6ff','#e5e5ea','#ff9f9f','#d4f37a'];
 const FN_PENS = [['fountain','Fountain Pen','Pressure-sensitive nib'],['ball','Ballpoint','Even, consistent line'],['brush','Brush Pen','Thin to bold strokes'],['gel','Gel Pen','Smooth, rich ink'],['callig','Calligraphy','Angled chisel nib']];
@@ -4643,8 +4655,11 @@ function fnPrefs() {
  f.er = Object.assign({mode:'stroke', sz:18, hlOnly:false, back:false}, f.er || {}); f.lasso = Object.assign({mode:'free'}, f.lasso || {}); return f;
 }
 const fnMM = w => (w * 0.18).toFixed(2) + ' mm';
-let MPIDX = null;
-async function mpIdx() { if (!MPIDX) { const v = await Store.get('mp_idx'); MPIDX = Object.assign({}, v && v.d || {}); } return MPIDX; }
+let dumpSel = null;
+const HWC = {mind:{pre:'mp_', idx:'mp_idx', title:'Manifestation & Gratitude', hash:'f-mindset', folder:'mindset', get sel() { return mindSel; }, set sel(v) { mindSel = v; }},
+ dump:{pre:'bd_', idx:'bd_idx', title:'Brain Dump', hash:'f-dump', folder:'dump', get sel() { return dumpSel; }, set sel(v) { dumpSel = v; }}};
+const MPIDX = {};
+async function mpIdx(mode) { mode = mode || 'mind'; if (!MPIDX[mode]) { const v = await Store.get(HWC[mode].idx); MPIDX[mode] = Object.assign({}, v && v.d || {}); } return MPIDX[mode]; }
 async function mpLoad(ds) { const v = await Store.get('mp_' + ds); return (v && Array.isArray(v.s)) ? v.s : []; }
 async function mpMark(ds, n, smp) {
  const ix = await mpIdx(); if (n) ix[ds] = n; else delete ix[ds]; await Store.set('mp_idx', {d:ix});
@@ -4654,6 +4669,11 @@ async function mpMark(ds, n, smp) {
  await Store.set('mind_' + ds.slice(0, 7), {d:m.d});
 }
 /* lines that contain writing, in order; numbering follows these so erasing a line renumbers the rest */
+function mpLineInfo(S) { const info = {}; const add = (li, x1, x2) => { if (li < 1) return; const o = info[li] || (info[li] = {x1:1e9, x2:-1e9}); o.x1 = Math.min(o.x1, x1); o.x2 = Math.max(o.x2, x2); };
+ S.forEach(s => { if (s.t === 'text') { const l0 = Math.round((s.p[0][1] - MP.TOP + .3 * MP.GAP) / MP.GAP); const b = fnTextBox(s); String(s.s || '').split('\n').forEach((t, i) => { if (t.trim()) add(l0 + i, b[0], b[2]); }); return; } if (s.t === 'hl' || !s.p.length) return; const ys = s.p.map(p => p[1]).sort((a, b) => a - b), y = ys[Math.floor(ys.length / 2)], li = Math.round((y - MP.TOP + .3 * MP.GAP) / MP.GAP); let a = 1e9, b = -1e9; s.p.forEach(p => { if (p[0] < a) a = p[0]; if (p[0] > b) b = p[0]; }); add(li, a, b); }); return info; }
+/* which written lines get a number: a line that just continues a full previous line does not; nb lets the writer turn a number on or off */
+function mpNumbers(S, nb) { const info = mpLineInfo(S), used = Object.keys(info).map(Number).sort((a, b) => a - b), num = {}; let n = 0;
+ used.forEach(l => { const prev = info[l - 1], cont = prev && prev.x2 > MP.W * .8 && info[l].x1 < MP.LM + 90; let on = !cont; if (nb && nb[l] != null) on = !!nb[l]; if (on) num[l] = ++n; }); return {num, used, n}; }
 function mpLinesUsed(S) { const set = new Set(); S.forEach(s => { if (s.t === 'text') { const l0 = Math.round((s.p[0][1] - MP.TOP + .3 * MP.GAP) / MP.GAP); String(s.s || '').split('\n').forEach((t, i) => { if (t.trim() && l0 + i >= 1) set.add(l0 + i); }); return; } if (s.t === 'hl' || !s.p.length) return; const ys = s.p.map(p => p[1]).sort((a, b) => a - b), y = ys[Math.floor(ys.length / 2)], li = Math.round((y - MP.TOP + .3 * MP.GAP) / MP.GAP); if (li >= 1) set.add(li); }); return [...set].sort((a, b) => a - b); }
 /* sample handwriting, so the page and calendar show how it looks */
 function mpFakeLine(line, seed, col, w) { let r = seed; const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; }; const out = []; let x = MP.LM + 22 + rnd() * 10; const base = MP.TOP + line * MP.GAP - 12, words = 3 + Math.floor(rnd() * 4);
@@ -4670,7 +4690,7 @@ async function mpSeedDemo() {
   if (i % 3 === 0) S.unshift({t:'hl', c:'#ffe066', w:26, p:[[MP.LM + 18, MP.TOP + 3 * MP.GAP - 22, .5], [MP.LM + 420, MP.TOP + 3 * MP.GAP - 22, .5]]});
   await Store.set('mp_' + ds, {s:S, sample:1}); await mpMark(ds, n + 1, true); list.push(ds); }
  Prefs.mpSamples = list; savePrefs(); }
-async function mpRemoveSamples() { const ix = await mpIdx(); for (const ds of (Prefs.mpSamples || [])) { const v = await Store.get('mp_' + ds); if (v && v.sample) { await Store.set('mp_' + ds, {s:[]}); delete ix[ds]; } } await Store.set('mp_idx', {d:ix}); Prefs.mpSamples = []; savePrefs(); }
+async function mpRemoveSamples() { const ix = await mpIdx('mind'); for (const ds of (Prefs.mpSamples || [])) { const v = await Store.get('mp_' + ds); if (v && v.sample) { await Store.set('mp_' + ds, {s:[]}); delete ix[ds]; } } await Store.set('mp_idx', {d:ix}); Prefs.mpSamples = []; savePrefs(); }
 /* pencil grain */
 const FN_GRAIN = {};
 function fnGrain(g, col, kind) { const k = col + (kind || ''); if (FN_GRAIN[k]) return FN_GRAIN[k]; const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d'); const n = parseInt(col.slice(1), 16), rr = n >> 16 & 255, gg = n >> 8 & 255, bb = n & 255; const im = x.createImageData(48, 48);
@@ -4680,7 +4700,7 @@ function fnDraw(g, st, sc, dark) {
  const P = st.p; if (!P || !P.length) return; g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
  let col = st.c || '#1c1c1e'; if (st.t !== 'hl' && dark && lum(col) < 0.3) col = '#f2efe8'; if (st.t !== 'hl' && !dark && lum(col) > 0.93) col = '#d9d4c7';
  const op = st.o == null ? 1 : st.o;
- if (st.t === 'text') { if (st.hide) { g.restore(); return; } g.fillStyle = col; g.globalAlpha = op; g.font = fnFont(st, st.w * sc); g.textBaseline = 'alphabetic'; String(st.s || '').split('\n').forEach((l, i) => g.fillText(l, st.p[0][0] * sc, (st.p[0][1] + i * MP.GAP) * sc)); g.restore(); return; }
+ if (st.t === 'text') { if (st.hide) { g.restore(); return; } g.fillStyle = col; g.globalAlpha = op; g.font = fnFont(st, st.w * sc); g.textBaseline = 'alphabetic'; String(st.s || '').split('\n').forEach((l, i) => { const yy = (st.p[0][1] + i * MP.GAP) * sc; g.fillText(l, st.p[0][0] * sc, yy); if (st.u && l) { const w2 = g.measureText(l).width; g.fillRect(st.p[0][0] * sc, yy + Math.max(1, st.w * .1 * sc), w2, Math.max(1, st.w * .06 * sc)); } }); g.restore(); return; }
  if (st.t === 'hl') { g.globalAlpha = (st.o == null ? .45 : st.o) * (dark ? .8 : 1); g.strokeStyle = col; g.lineCap = 'butt'; g.lineWidth = st.w * sc; g.beginPath(); g.moveTo(P[0][0] * sc, P[0][1] * sc); P.forEach(p => g.lineTo(p[0] * sc, p[1] * sc)); if (P.length === 1) g.lineTo(P[0][0] * sc + 1, P[0][1] * sc); g.stroke(); g.restore(); return; }
  const n = P.length, prs = st.pr !== false, pencil = st.t === 'pencil'; const spd = i => i ? Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) : 3; const vf = i => Math.max(.55, Math.min(1.2, 1.25 - spd(i) / 22));
  const wAt = i => { const pr = prs ? (P[i][2] == null ? .5 : P[i][2]) : .5, t = Math.min(1, (i + 1) / 5, (n - i) / 5);
@@ -4701,7 +4721,8 @@ function fnDraw(g, st, sc, dark) {
  g.restore();
 }
 const FN_MC = document.createElement('canvas').getContext('2d');
-const fnFont = (st, px) => (st.b ? '700 ' : '500 ') + px + 'px -apple-system, "SF Pro Text", system-ui, sans-serif';
+const FN_FONTS = {sans:'-apple-system, "SF Pro Text", system-ui, sans-serif', serif:'"New York", "Iowan Old Style", Georgia, serif', hand:'"Bradley Hand", "Noteworthy", "Segoe Print", "Chalkboard SE", cursive', mono:'ui-monospace, "SF Mono", Menlo, monospace'};
+const fnFont = (st, px) => (st.i ? 'italic ' : '') + (st.b ? '700 ' : '500 ') + px + 'px ' + (FN_FONTS[st.f] || FN_FONTS.sans);
 function fnTextBox(st) { FN_MC.font = fnFont(st, st.w); const L = String(st.s || '').split('\n'), x = st.p[0][0], y = st.p[0][1]; let mw = 0; L.forEach(l => { mw = Math.max(mw, FN_MC.measureText(l).width); }); return [x, y - st.w * .85, x + Math.max(10, mw), y + (L.length - 1) * MP.GAP + st.w * .25]; }
 function fnBBox(sts) { let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; sts.forEach(s => { if (s.t === 'text') { const b = fnTextBox(s); x1 = Math.min(x1, b[0]); y1 = Math.min(y1, b[1]); x2 = Math.max(x2, b[2]); y2 = Math.max(y2, b[3]); return; } s.p.forEach(p => { const r = s.w / 2; x1 = Math.min(x1, p[0] - r); y1 = Math.min(y1, p[1] - r); x2 = Math.max(x2, p[0] + r); y2 = Math.max(y2, p[1] + r); }); }); return [x1, y1, x2, y2]; }
 function fnInPoly(x, y, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
@@ -4715,40 +4736,44 @@ function fnShape(P) { if (P.length < 8) return null; const a = P[0], b = P[P.len
  return [[x1, y1, .5], [x2, y1, .5], [x2, y2, .5], [x1, y2, .5], [x1, y1, .5]]; }
 /* small page preview for Home */
 async function mpThumb(ds, host, lines) {
- const S = await mpLoad(ds); const cv = el('canvas', 'mp-thumb'); host.append(cv);
- const draw = () => { const wpx = host.clientWidth || 300, sc = wpx / MP.W, dpr = Math.min(2, window.devicePixelRatio || 1), hU = MP.TOP - 30 + lines * MP.GAP;
+ const v0 = await Store.get('mp_' + ds), S = v0 && Array.isArray(v0.s) ? v0.s : [], gp = mpGap(v0 && v0.bg); const cv = el('canvas', 'mp-thumb'); host.append(cv);
+ const draw = () => { const G0 = MP.GAP; MP.GAP = gp; const wpx = host.clientWidth || 300, sc = wpx / MP.W, dpr = Math.min(2, window.devicePixelRatio || 1), hU = MP.TOP - 30 + lines * MP.GAP;
   cv.width = wpx * dpr; cv.height = hU * sc * dpr; cv.style.width = wpx + 'px'; cv.style.height = hU * sc + 'px';
   const g = cv.getContext('2d'); g.scale(dpr, dpr); const dk = isDark(); g.strokeStyle = dk ? 'rgba(255,255,255,.12)' : 'rgba(110,90,50,.28)'; g.lineWidth = 1;
   for (let i = 1; i <= lines; i++) { const y = (MP.TOP - 30 + i * MP.GAP) * sc; g.beginPath(); g.moveTo(MP.LM * sc, y); g.lineTo(wpx, y); g.stroke(); }
-  g.save(); g.translate(0, -30 * sc); [...S.filter(s => s.t === 'hl'), ...S.filter(s => s.t !== 'hl')].forEach(s => fnDraw(g, s, sc, dk)); g.restore(); };
+  g.save(); g.translate(0, -30 * sc); [...S.filter(s => s.t === 'hl'), ...S.filter(s => s.t !== 'hl')].forEach(s => fnDraw(g, s, sc, dk)); g.restore(); MP.GAP = G0; };
  requestAnimationFrame(draw); return S.length;
 }
-async function openMindset() {
+async function openMindset() { return openHw('mind'); }
+async function openDump() { return openHw('dump'); }
+async function openHw(MODE) {
+ const HC = HWC[MODE];
  if (MP.flush) { try { await MP.flush(); } catch (e) {} MP.flush = null; }
- if (pad) { pad.destroy(); pad = null; } curKey = null; curFolder = 'mindset'; try { updUndo(); } catch (e) {}
- await mpSeedDemo();
- const td = ymd(new Date()); if (!mindSel) mindSel = td; const ds = mindSel, F = fnPrefs();
+ if (pad) { pad.destroy(); pad = null; } curKey = null; curFolder = HC.folder; try { updUndo(); } catch (e) {}
+ if (MODE === 'mind') await mpSeedDemo();
+ const YRM = MODE === 'dump', td = YRM ? String(new Date().getFullYear()) : ymd(new Date()); if (!HC.sel || (YRM && HC.sel.length !== 4)) HC.sel = td; const ds = HC.sel, F = fnPrefs();
  document.querySelectorAll('.fn-float,.fn-pop').forEach(x => x.remove());
  const sh = $('#sheet'); sh.replaceChildren(); sh.dataset.v = 'mind';
  const W = el('div', 'mp-wrap'); sh.append(W);
- const doc0 = await Store.get('mp_' + ds); let S = doc0 && Array.isArray(doc0.s) ? doc0.s : [], BG = (doc0 && doc0.bg) || F.paper || 'lined'; if (mindSel !== ds) return; const ix = await mpIdx(); const isSmp = (Prefs.mpSamples || []).includes(ds) && ix[ds];
+ let doc0 = await Store.get(HC.pre + ds);
+ if (YRM && !(doc0 && doc0.s && doc0.s.length) && !(doc0 && doc0.mig)) { const ixd = await mpIdx('dump'), days = Object.keys(ixd).filter(k => k.length === 10 && k.startsWith(ds)).sort(); if (days.length) { const all = []; let off = 0; for (const dd of days) { const v = await Store.get('bd_' + dd); const ss = v && v.s || []; if (!ss.length) continue; let maxY = 0; ss.forEach(x => x.p.forEach(p => { maxY = Math.max(maxY, p[1]); })); ss.forEach(x => { const c = JSON.parse(JSON.stringify(x)); c.p.forEach(p => { p[1] += off; }); all.push(c); }); off += Math.ceil((maxY - MP.TOP) / 64 + 1) * 64; } doc0 = {s:all, bg:(doc0 && doc0.bg) || 'lined', mig:1}; await Store.set(HC.pre + ds, doc0); ixd[ds] = 1; await Store.set('bd_idx', {d:ixd}); } } let S = doc0 && Array.isArray(doc0.s) ? doc0.s : [], BG = (doc0 && doc0.bg) || F.paper || 'lined', NBX = Object.assign({}, doc0 && doc0.nb || {}); MP.GAP = mpGap(BG); if (HC.sel !== ds) return; const ix = await mpIdx(MODE); const isSmp = MODE === 'mind' && (Prefs.mpSamples || []).includes(ds) && ix[ds];
  /* header */
- const hd = el('div', 'mp-hd'), ttl = el('div', 'mp-ttl'); ttl.append(el('small', '', 'Manifestation & Gratitude' + (isSmp ? ' · Sample' : '')));
- const d = pYmd(ds), h1 = el('h1', '', d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ' · ' + DOW[d.getDay()].slice(0, 3)); ttl.append(h1);
- const nav = el('div', 'mp-nav'); const go = k => { const x = pYmd(ds); x.setDate(x.getDate() + k); mindSel = ymd(x); openMindset(); };
- const pgB = el('button', 'mp-calb'); pgB.innerHTML = FN_IC.pages; pgB.setAttribute('aria-label', 'Show or hide the pages list'); pgB.title = 'Pages'; pgB.classList.toggle('on', !Prefs.noList); pgB.onclick = () => { Prefs.noList = !Prefs.noList; savePrefs(); applyCollapse(); pgB.classList.toggle('on', !Prefs.noList); if (!Prefs.noList) renderMindList(); };
+ const hd = el('div', 'mp-hd'), ttl = el('div', 'mp-ttl'); ttl.append(el('small', '', HC.title + (isSmp ? ' · Sample' : '')));
+ const h1 = el('h1', '', YRM ? 'Brain Dump ' + ds : (d => d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ' · ' + DOW[d.getDay()].slice(0, 3))(pYmd(ds))); ttl.append(h1); if (YRM) ttl.querySelector('small').textContent = 'One page for the whole year';
+ const nav = el('div', 'mp-nav'); const go = k => { if (YRM) { HC.sel = String(+ds + k); openHw(MODE); return; } const x = pYmd(ds); x.setDate(x.getDate() + k); HC.sel = ymd(x); openHw(MODE); };
+ const pgB = el('button', 'mp-calb'); pgB.innerHTML = FN_IC.pages; pgB.setAttribute('aria-label', 'Show or hide the pages list'); pgB.title = 'Pages'; pgB.classList.toggle('on', !Prefs.noList); pgB.onclick = () => { Prefs.noList = !Prefs.noList; savePrefs(); applyCollapse(); pgB.classList.toggle('on', !Prefs.noList); if (!Prefs.noList) renderHwList(MODE); };
  const pv = el('button', 'mp-nb'); pv.innerHTML = I.l; pv.setAttribute('aria-label', 'Previous day'); pv.onclick = () => go(-1);
  const nx = el('button', 'mp-nb'); nx.innerHTML = I.r; nx.setAttribute('aria-label', 'Next day'); nx.onclick = () => go(1);
- const tb = el('button', 'mp-today', 'Today'); tb.hidden = ds === td; tb.onclick = () => { mindSel = td; openMindset(); };
+ const tb = el('button', 'mp-today', YRM ? 'This Year' : 'Today'); tb.hidden = ds === td; tb.onclick = () => { HC.sel = td; openHw(MODE); };
  const st = el('span', 'mp-st'); const paintSt = () => { const on = S.length > 0; st.classList.toggle('ok', on); st.innerHTML = on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Written</span>' : '<span>Not written yet</span>'; };
  const cb = el('button', 'mp-calb'); cb.innerHTML = FN_IC.cal; cb.setAttribute('aria-label', 'Show calendar'); cb.title = 'Calendar';
  const ppB = el('button', 'mp-calb'); ppB.innerHTML = FN_IC.paper; ppB.setAttribute('aria-label', 'Paper style'); ppB.title = 'Paper Style';
  const ppP = el('div', 'mp-cal mp-ppp'); ppP.hidden = true;
  const drawPP = () => { ppP.replaceChildren(); ppP.append(el('div', 'fn-ph', 'Paper Style')); const gr = el('div', 'mp-ppg');
-  [['lined', 'Lined'], ['grid', 'Grid'], ['dots', 'Dot Grid'], ['blank', 'Blank']].forEach(([k, l]) => { const b = el('button', 'mp-pp' + (BG === k ? ' on' : '')); b.type = 'button'; const sw2 = el('span', 'mp-pps ' + k); b.append(sw2, el('b', '', l)); b.onclick = () => { BG = k; dirty = true; flush(); drawBg(); drawPP(); }; gr.append(b); }); ppP.append(gr);
+  [['lined', 'Lined'], ['narrow', 'Narrow Lined'], ['grid', 'Grid'], ['dots', 'Dot Grid'], ['blank', 'Blank']].forEach(([k, l]) => { const b = el('button', 'mp-pp' + (BG === k ? ' on' : '')); b.type = 'button'; const sw2 = el('span', 'mp-pps ' + k); b.append(sw2, el('b', '', l)); b.onclick = () => { BG = k; MP.GAP = mpGap(BG); dirty = true; flush(); layout(); drawBg(); drawPP(); }; gr.append(b); }); ppP.append(gr);
   const po = el('label', 'fn-sw'); const ck = el('input'); ck.type = 'checkbox'; ck.checked = (F.paper || 'lined') === BG; ck.onchange = () => { F.paper = ck.checked ? BG : 'lined'; savePrefs(); }; po.append(el('span', '', 'Use for New Pages'), ck, el('i')); ppP.append(po); };
  ppB.onclick = () => { ppP.hidden = !ppP.hidden; ppB.classList.toggle('on', !ppP.hidden); if (!ppP.hidden) drawPP(); calP.hidden = true; cb.classList.remove('on'); };
- nav.append(tb, pv, nx, cb, ppB, pgB); hd.append(ttl, nav); W.append(hd);
+ nav.append(tb, pv, nx); if (!YRM) nav.append(cb); nav.append(ppB, pgB); pv.setAttribute('aria-label', YRM ? 'Previous year' : 'Previous day'); nx.setAttribute('aria-label', YRM ? 'Next year' : 'Next day'); hd.append(ttl, nav); W.append(hd);
  /* calendar popover (hidden until the button is tapped) */
  const calP = el('div', 'mp-cal'); calP.hidden = true; W.append(calP, ppP); let calM = ds.slice(0, 7);
  const drawCal = async () => { calP.replaceChildren(); const [y, m] = calM.split('-').map(Number), days = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
@@ -4758,7 +4783,7 @@ async function openMindset() {
   for (let i = 0; i < off; i++) gr.append(el('span'));
   const first = Object.keys(ix).sort()[0]; let done = 0;
   for (let i = 1; i <= days; i++) { const dd = calM + '-' + p2(i), wr = !!ix[dd]; if (wr) done++; const c = el('button', 'mp-cd' + (wr ? ' ok' : '') + (dd === td ? ' td' : '') + (dd === ds ? ' sel' : '') + (dd < td && !wr && first && dd > first ? ' miss' : ''));
-   c.textContent = i; c.setAttribute('aria-label', fmtDY(dd) + (wr ? ', written' : '')); c.onclick = () => { mindSel = dd; openMindset(); }; gr.append(c); }
+   c.textContent = i; c.setAttribute('aria-label', fmtDY(dd) + (wr ? ', written' : '')); c.onclick = () => { HC.sel = dd; openHw(MODE); }; gr.append(c); }
   calP.append(gr); const ft = el('p', 'mp-cf'); ft.innerHTML = '<i class="ok"></i>Written <b>' + done + '</b> · <i class="ms"></i>Missed · <i class="tdy"></i>Today'; calP.append(ft); };
  cb.onclick = () => { ppP.hidden = true; ppB.classList.remove('on'); calP.hidden = !calP.hidden; cb.classList.toggle('on', !calP.hidden); if (!calP.hidden) drawCal(); };
  /* floating, movable toolbar */
@@ -4805,8 +4830,8 @@ async function openMindset() {
   text:p => { p.append(el('div', 'fn-ph', 'Text')); p.append(slider('Size', 18, 64, 1, F.text.ws[F.text.wi], v => Math.round(v * .5) + ' pt', (v, fin) => { F.text.ws[F.text.wi] = v; paintBar(); if (tx) tx.restyle(); if (fin) savePrefs(); })); p.append(...sw('Bold', F.text.bold, v => { F.text.bold = v; savePrefs(); if (tx) tx.restyle(); }, 'Tap anywhere on a line to type. Tap typed text with this tool to edit it.')); },
   lasso:p => { p.append(el('div', 'fn-ph', 'Lasso')); const sg = el('div', 'fn-seg wide'); [['free', 'Freeform'], ['rect', 'Rectangle']].forEach(([k, l]) => { const b = el('button', F.lasso.mode === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { F.lasso.mode = k; savePrefs(); sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); paintBar(); }; sg.append(b); }); p.append(sg, el('p', 'fn-pn', 'Select writing, then drag it to move, or use Duplicate, Recolour or Delete.')); }
  };
- const colPop = (T, i) => p => { const isH = T === F.hl; p.append(el('div', 'fn-ph', 'Colour')); const g = el('div', 'fn-cg'); (isH ? FN_HLC : FN_COLS).forEach(c => { const b = el('button', 'fn-c' + (T.cols[i] === c ? ' on' : '')); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'Colour ' + c); b.onclick = () => { T.cols[i] = c; T.ci = i; F.recent = [c, ...(F.recent || []).filter(x => x !== c)].slice(0, 8); savePrefs(); paintBar(); closePop(); if (tx) tx.restyle(); }; g.append(b); });
-  const cu = el('label', 'fn-c fn-cu'); cu.title = 'Custom colour'; const ci = el('input'); ci.type = 'color'; ci.value = /^#[0-9a-f]{6}$/i.test(T.cols[i]) ? T.cols[i] : '#c9a24a'; ci.setAttribute('aria-label', 'Custom colour'); const setC = c => { T.cols[i] = c; T.ci = i; F.recent = [c, ...(F.recent || []).filter(x => x !== c)].slice(0, 8); savePrefs(); paintBar(); if (tx) tx.restyle(); hx.value = c.toUpperCase(); sw0.style.background = c; }; ci.oninput = () => setC(ci.value); cu.append(ci); g.append(cu); p.append(g);
+ const colPop = (T, i) => p => { const isH = T === F.hl; p.append(el('div', 'fn-ph', 'Colour')); const g = el('div', 'fn-cg'); (isH ? FN_HLC : FN_COLS).forEach(c => { const b = el('button', 'fn-c' + (T.cols[i] === c ? ' on' : '')); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'Colour ' + c); b.onclick = () => { if (tx) tx.touched = true; T.cols[i] = c; T.ci = i; F.recent = [c, ...(F.recent || []).filter(x => x !== c)].slice(0, 8); savePrefs(); paintBar(); closePop(); if (tx) tx.restyle(); }; g.append(b); });
+  const cu = el('label', 'fn-c fn-cu'); cu.title = 'Custom colour'; const ci = el('input'); ci.type = 'color'; ci.value = /^#[0-9a-f]{6}$/i.test(T.cols[i]) ? T.cols[i] : '#c9a24a'; ci.setAttribute('aria-label', 'Custom colour'); const setC = c => { if (tx) tx.touched = true; T.cols[i] = c; T.ci = i; F.recent = [c, ...(F.recent || []).filter(x => x !== c)].slice(0, 8); savePrefs(); paintBar(); if (tx) tx.restyle(); hx.value = c.toUpperCase(); sw0.style.background = c; }; ci.oninput = () => setC(ci.value); cu.append(ci); g.append(cu); p.append(g);
   const hr = el('div', 'fn-hex'), sw0 = el('i'), hx = el('input', 'fld'); sw0.style.background = T.cols[i]; hx.value = String(T.cols[i]).toUpperCase(); hx.maxLength = 7; hx.setAttribute('aria-label', 'Colour code'); hx.placeholder = '#RRGGBB'; hx.onchange = () => { let v = hx.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v.slice(1).split('').map(c => c + c).join(''); if (/^#[0-9a-f]{6}$/i.test(v)) setC(v.toLowerCase()); else { toast('Enter a colour code like #3E63DD.'); hx.value = String(T.cols[i]).toUpperCase(); } }; hr.append(sw0, el('span', '', 'Colour Code'), hx); p.append(hr);
   if ((F.recent || []).length) { p.append(el('div', 'fn-ph', 'Recent')); const rr = el('div', 'fn-cg'); F.recent.forEach(c => { const b = el('button', 'fn-c'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'Colour ' + c); b.onclick = () => { setC(c); closePop(); }; rr.append(b); }); p.append(rr); } };
  const wPop = (T, i) => p => { const isH = T === F.hl, pvw = el('canvas', 'fn-prev big'); p.append(pvw); const rf = () => prevStroke(pvw, {t:isH ? 'hl' : T === F.pencil ? 'pencil' : 'pen', k:T.k, c:T.cols[T.ci], w:T.ws[i], o:T.op, pr:T.pr});
@@ -4820,25 +4845,25 @@ async function openMindset() {
    ctx.append(el('i', 'fn-sep2'));
    T.ws.forEach((w, i) => { const b = el('button', 'fn-ws' + (T.wi === i ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-label', 'Thickness ' + fnMM(w) + (T.wi === i ? ', tap to change' : '')); const d2 = el(F.tool === 'text' ? 'span' : 'i', F.tool === 'text' ? 'fn-tz' : ''); if (F.tool === 'text') { d2.textContent = 'A'; d2.style.fontSize = Math.round(10 + i * 4) + 'px'; d2.style.color = inkC(T.cols[T.ci]); b.append(d2); b.onclick = () => { if (T.wi === i) { openPop('text', POPS.text, b); return; } T.wi = i; savePrefs(); paintBar(); closePop(); if (tx) tx.restyle(); }; ctx.append(b); return; } const z = F.tool === 'hl' ? Math.min(18, 4 + w / 3.2) : Math.min(16, 3 + w * 1.5); d2.style.width = d2.style.height = z + 'px'; d2.style.background = inkC(T.cols[T.ci]); if (F.tool === 'hl') { d2.style.borderRadius = '3px'; d2.style.opacity = '.7'; } b.append(d2); b.onclick = () => { if (T.wi === i) { openPop('w' + i, wPop(T, i), b); return; } T.wi = i; savePrefs(); paintBar(); closePop(); }; ctx.append(b); }); }
   else if (F.tool === 'er') ctx.append(el('span', 'fn-hint', (F.er.mode === 'stroke' ? 'Whole Stroke' : 'Partial') + ' · tap eraser for options'));
-  else ctx.append(el('span', 'fn-hint', (F.lasso.mode === 'rect' ? 'Drag a box' : 'Circle writing') + ' to select'));
+  else { ctx.append(el('span', 'fn-hint', (F.lasso.mode === 'rect' ? 'Drag a box around' : 'Circle or tap') + ' writing to cut, copy or move it')); if (MP.clip && MP.clip.length) { const pb2 = el('button', 'fn-paste', 'Paste'); pb2.type = 'button'; pb2.onclick = () => MP.paste && MP.paste(); ctx.append(pb2); } }
   ub.disabled = !UND.length; rb.disabled = !RED.length; };
  const ub = el('button', 'fn-t'); ub.innerHTML = FN_IC.undo; ub.setAttribute('aria-label', 'Undo'); ub.title = 'Undo'; const rb = el('button', 'fn-t'); rb.innerHTML = FN_IC.redo; rb.setAttribute('aria-label', 'Redo'); rb.title = 'Redo'; hist.append(ub, rb);
  /* paper */
- const paper = el('div', 'mp-paper'), bg = el('canvas', 'mp-bg'), cv = el('canvas', 'mp-ink'), ov = el('canvas', 'mp-ov'), ph = el('p', 'mp-ph', ds === td ? 'Write what you’re grateful for and what you’re manifesting today.' : 'Nothing written on this day yet.');
+ const paper = el('div', 'mp-paper'), bg = el('canvas', 'mp-bg'), cv = el('canvas', 'mp-ink'), ov = el('canvas', 'mp-ov'), ph = el('p', 'mp-ph', MODE === 'dump' ? 'Empty your mind. Write anything that’s on it.' : ds === td ? 'Write what you’re grateful for and what you’re manifesting today.' : 'Nothing written on this day yet.');
  const selBar = el('div', 'mp-selbar'); selBar.hidden = true; const ruler = el('div', 'mp-ruler'); ruler.hidden = true; const rot = el('span', 'mp-rot'), ang = el('b', 'mp-ang'); ruler.append(ang, rot);
  paper.append(bg, cv, ov, ruler, ph, selBar); W.append(paper);
  const more = el('button', 'mp-more', '+ More Lines'); more.type = 'button'; W.append(more);
  let UND = [], RED = [], lines = 24, sc = 1, dpr = 1, sel = null, lastLines = 0;
  const needLines = () => { let maxY = 0; S.forEach(s => s.p.forEach(p => { if (p[1] > maxY) maxY = p[1]; })); const want = Math.ceil((maxY - MP.TOP) / MP.GAP) + 4; return Math.max(24, lastLines, want > lines ? Math.ceil((want + 6) / 6) * 6 : lines); };
  const drawBg = () => { const wpx = paper.clientWidth || 800, hpx = parseFloat(paper.style.height) || 0, g = bg.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const dk = isDark(); g.clearRect(0, 0, wpx, hpx);
-  const used = mpLinesUsed(S), num = {}; used.forEach((l, i) => num[l] = i + 1); const nextL = used.length ? used[used.length - 1] + 1 : 1;
-  g.lineWidth = 1; g.font = '700 ' + Math.max(10, 20 * sc) + 'px -apple-system, system-ui, sans-serif'; g.textAlign = 'right';
+  const NB = mpNumbers(S, NBX), used = NB.used, num = NB.num; const nextL = used.length ? used[used.length - 1] + 1 : 1;
+  g.lineWidth = 1; g.font = '700 ' + Math.max(9, (MP.GAP > 50 ? 19 : 15) * sc) + 'px -apple-system, system-ui, sans-serif'; g.textAlign = 'right';
   const lc = dk ? 'rgba(255,255,255,.12)' : 'rgba(96,78,40,.30)', mc = dk ? 'rgba(255,255,255,.06)' : 'rgba(96,78,40,.15)', yEnd = (MP.TOP + lines * MP.GAP) * sc;
   if (BG === 'grid') { g.strokeStyle = mc; for (let x = MP.LM; x <= MP.W - 20; x += MP.GAP / 2) { const xx = Math.round(x * sc) + .5; g.beginPath(); g.moveTo(xx, (MP.TOP) * sc); g.lineTo(xx, yEnd); g.stroke(); } for (let i = 0; i <= lines * 2; i++) { if (i % 2 === 0) continue; const y = Math.round((MP.TOP + i * MP.GAP / 2) * sc) + .5; g.beginPath(); g.moveTo(MP.LM * sc, y); g.lineTo(wpx - 24 * sc, y); g.stroke(); } }
   if (BG === 'dots') { g.fillStyle = dk ? 'rgba(255,255,255,.28)' : 'rgba(96,78,40,.45)'; for (let i = 0; i <= lines * 2; i++) for (let x = MP.LM; x <= MP.W - 20; x += MP.GAP / 2) { g.beginPath(); g.arc(x * sc, (MP.TOP + i * MP.GAP / 2) * sc, Math.max(1, 1.6 * sc), 0, 7); g.fill(); } }
-  for (let i = 1; i <= lines; i++) { const y = Math.round((MP.TOP + i * MP.GAP) * sc) + .5; if (BG === 'lined' || BG === 'grid') { g.strokeStyle = lc; g.beginPath(); g.moveTo(MP.LM * sc, y); g.lineTo(wpx - 24 * sc, y); g.stroke(); }
-   if (num[i]) { g.fillStyle = dk ? 'rgba(227,192,122,.85)' : 'rgba(150,112,40,.95)'; g.fillText(String(num[i]), (MP.LM - 18) * sc, y - 12 * sc); }
-   else if (i === nextL) { g.fillStyle = dk ? 'rgba(227,192,122,.3)' : 'rgba(150,112,40,.35)'; g.fillText(String(used.length + 1), (MP.LM - 18) * sc, y - 12 * sc); } }
+  for (let i = 1; i <= lines; i++) { const y = Math.round((MP.TOP + i * MP.GAP) * sc) + .5; if (BG === 'lined' || BG === 'narrow' || BG === 'grid') { g.strokeStyle = lc; g.beginPath(); g.moveTo(MP.LM * sc, y); g.lineTo(wpx - 24 * sc, y); g.stroke(); }
+   if (num[i]) { g.fillStyle = dk ? 'rgba(227,192,122,.85)' : 'rgba(150,112,40,.95)'; g.fillText(String(num[i]), (MP.LM - 12) * sc, y - .2 * MP.GAP * sc); }
+   else if (i === nextL) { g.fillStyle = dk ? 'rgba(227,192,122,.3)' : 'rgba(150,112,40,.35)'; g.fillText(String(NB.n + 1), (MP.LM - 12) * sc, y - .2 * MP.GAP * sc); } }
   if (BG !== 'blank' && BG !== 'dots') { g.strokeStyle = dk ? 'rgba(227,192,122,.3)' : 'rgba(201,110,80,.45)'; } else g.strokeStyle = 'rgba(0,0,0,0)'; g.beginPath(); g.moveTo(MP.LM * sc - .5, (MP.TOP - 10) * sc); g.lineTo(MP.LM * sc - .5, hpx - 20 * sc); g.stroke(); };
  let layW = 0; const layout = () => { lines = needLines(); const wpx = paper.clientWidth || 800; layW = wpx; sc = wpx / MP.W; dpr = Math.min(2.5, window.devicePixelRatio || 1); const hU = MP.TOP + lines * MP.GAP + 40, hpx = Math.round(hU * sc);
   paper.style.height = hpx + 'px'; [bg, cv, ov].forEach(c => { c.width = Math.round(wpx * dpr); c.height = Math.round(hpx * dpr); c.style.width = wpx + 'px'; c.style.height = hpx + 'px'; });
@@ -4847,9 +4872,9 @@ async function openMindset() {
  const snap = () => { UND.push(JSON.stringify(S)); if (UND.length > 80) UND.shift(); RED = []; };
  let svT = 0, dirty = false; const changed = () => { render(); if (needLines() > lines) layout(); drawBg(); paintBar(); dirty = true; clearTimeout(svT); svT = setTimeout(flush, 120); };
  const flush = () => { clearTimeout(svT); if (!dirty) return; dirty = false; return save(); };
- const save = async () => { const keep = S.map(s => { const o = {t:s.t, c:s.c, w:+(+s.w).toFixed(2), p:s.p.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, Math.round((p[2] == null ? .5 : p[2]) * 100) / 100])}; if (s.k) o.k = s.k; if (s.o != null && s.o !== 1) o.o = s.o; if (s.pr === false) o.pr = false; if (s.t === 'text') { o.s = s.s; if (s.b) o.b = true; } return o; });
-  await Store.set('mp_' + ds, {s:keep, bg:BG}); const n = keep.length ? Math.max(1, mpLinesUsed(keep).length) : 0; if (Prefs.mpSamples && Prefs.mpSamples.includes(ds)) { Prefs.mpSamples = Prefs.mpSamples.filter(x => x !== ds); savePrefs(); }
-  if ((ix[ds] || 0) !== n) { await mpMark(ds, n); if (curFolder === 'mindset' && !Prefs.noList) renderMindList(); } };
+ const save = async () => { const keep = S.map(s => { const o = {t:s.t, c:s.c, w:+(+s.w).toFixed(2), p:s.p.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, Math.round((p[2] == null ? .5 : p[2]) * 100) / 100])}; if (s.k) o.k = s.k; if (s.o != null && s.o !== 1) o.o = s.o; if (s.pr === false) o.pr = false; if (s.t === 'text') { o.s = s.s; if (s.b) o.b = true; if (s.i) o.i = true; if (s.u) o.u = true; if (s.f && s.f !== 'sans') o.f = s.f; } return o; });
+  await Store.set(HC.pre + ds, {s:keep, bg:BG, nb:NBX, mig:1}); const n = keep.length ? Math.max(1, mpLinesUsed(keep).length) : 0; if (Prefs.mpSamples && Prefs.mpSamples.includes(ds)) { Prefs.mpSamples = Prefs.mpSamples.filter(x => x !== ds); savePrefs(); }
+  if ((ix[ds] || 0) !== n) { if (MODE === 'mind') await mpMark(ds, n); else { if (n) ix[ds] = n; else delete ix[ds]; await Store.set(HC.idx, {d:ix}); } if (curFolder === HC.folder && !Prefs.noList) renderHwList(MODE); } };
  ub.onclick = () => { if (!UND.length) return; RED.push(JSON.stringify(S)); S = JSON.parse(UND.pop()); clearSel(); changed(); };
  rb.onclick = () => { if (!RED.length) return; UND.push(JSON.stringify(S)); S = JSON.parse(RED.pop()); clearSel(); changed(); };
  more.onclick = () => { lastLines = lines + 10; layout(); drawBg(); };
@@ -4877,21 +4902,40 @@ async function openMindset() {
   if (hit) { S = keep; render(); } const g = ovg(); g.strokeStyle = isDark() ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.45)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x * sc, y * sc, r * sc, 0, 7); g.stroke(); };
  const clearSel = () => { sel = null; selBar.hidden = true; ovg(); };
  const drawSel = () => { if (!sel) return; const g = ovg(), [x1, y1, x2, y2] = fnBBox(sel.map(i => S[i]).filter(Boolean)); g.strokeStyle = '#c9a24a'; g.setLineDash([6, 5]); g.lineWidth = 1.5; g.strokeRect(x1 * sc - 6, y1 * sc - 6, (x2 - x1) * sc + 12, (y2 - y1) * sc + 12); g.setLineDash([]);
-  selBar.hidden = false; selBar.style.left = Math.max(4, Math.min(paper.clientWidth - 330, x1 * sc - 6)) + 'px'; selBar.style.top = Math.max(4, y1 * sc - 52) + 'px'; };
- { const mk = (l, fn) => { const b = el('button', 'fn-sb', l); b.type = 'button'; b.onclick = fn; selBar.append(b); };
-  mk('Duplicate', () => { if (!sel) return; snap(); const add = sel.map(i => { const c = JSON.parse(JSON.stringify(S[i])); c.p.forEach(p => { p[0] += 24; p[1] += 24; }); return c; }); const base = S.length; S.push(...add); sel = add.map((_, i) => base + i); changed(); });
-  mk('Recolour', () => { if (!sel) return; snap(); const T = F.tool === 'pencil' ? F.pencil : F.pen; sel.forEach(i => { if (S[i].t !== 'hl') S[i].c = T.cols[T.ci]; }); changed(); toast('Changed to your current pen colour.'); });
-  mk('Delete', () => { if (!sel) return; snap(); const set = new Set(sel); S = S.filter((_, i) => !set.has(i)); clearSel(); changed(); });
-  mk('Done', clearSel); }
+  buildSelBar(); selBar.hidden = false; selBar.style.left = Math.max(4, Math.min(paper.clientWidth - selBar.offsetWidth - 4, x1 * sc - 6)) + 'px'; selBar.style.top = Math.max(4, y1 * sc - 52) + 'px'; };
+ const selItems = () => (sel || []).map(i => S[i]).filter(Boolean);
+ const pasteClip = () => { if (!MP.clip || !MP.clip.length) return; snap(); const add = JSON.parse(JSON.stringify(MP.clip)); const same = MP.clipFrom === HC.pre + ds; if (same || MP.clipCut === false) { const [x1, y1] = fnBBox(add); const r = paper.getBoundingClientRect(), top = Math.max(0, -r.top) / sc + 120; const dy = same ? 30 : 0; if (!same && (y1 < top - 40 || y1 > top + 700)) { add.forEach(s2 => s2.p.forEach(p => { p[1] += top - y1; })); } else add.forEach(s2 => s2.p.forEach(p => { p[0] += same ? 24 : 0; p[1] += dy; })); }
+  const base = S.length; S.push(...add); sel = add.map((_, k) => base + k); if (F.tool !== 'lasso') { F.tool = 'lasso'; savePrefs(); } changed(); drawSel(); toast('Pasted. Drag to place it.'); };
+ MP.paste = pasteClip;
+ const buildSelBar = () => { selBar.replaceChildren(); const mk = (l, fn, cls) => { const b = el('button', 'fn-sb' + (cls ? ' ' + cls : ''), l); b.type = 'button'; b.onclick = fn; selBar.append(b); };
+  mk('Cut', () => { if (!sel) return; MP.clip = JSON.parse(JSON.stringify(selItems())); MP.clipFrom = HC.pre + ds; MP.clipCut = true; snap(); const set = new Set(sel); S = S.filter((_, k) => !set.has(k)); clearSel(); changed(); toast('Cut. Use Paste on any page.'); });
+  mk('Copy', () => { if (!sel) return; MP.clip = JSON.parse(JSON.stringify(selItems())); MP.clipFrom = HC.pre + ds; MP.clipCut = false; toast('Copied. Use Paste on any page.'); buildSelBar(); paintBar(); });
+  if (MP.clip && MP.clip.length) mk('Paste', pasteClip);
+  mk('Duplicate', () => { if (!sel) return; snap(); const add = selItems().map(x => { const c = JSON.parse(JSON.stringify(x)); c.p.forEach(p => { p[0] += 24; p[1] += 24; }); return c; }); const base = S.length; S.push(...add); sel = add.map((_, k) => base + k); changed(); });
+  mk('↑', () => { if (!sel) return; snap(); selItems().forEach(x => x.p.forEach(p => { p[1] -= MP.GAP; })); changed(); }, 'ic'); selBar.lastChild.setAttribute('aria-label', 'Move up one line');
+  mk('↓', () => { if (!sel) return; snap(); selItems().forEach(x => x.p.forEach(p => { p[1] += MP.GAP; })); changed(); }, 'ic'); selBar.lastChild.setAttribute('aria-label', 'Move down one line');
+  mk('Colour', () => { if (!sel) return; snap(); const T = F.pencil && F.prevInk === 'pencil' ? F.pencil : F.pen; selItems().forEach(x => { if (x.t !== 'hl') x.c = T.cols[T.ci]; }); changed(); toast('Changed to your current pen colour.'); });
+  mk('Delete', () => { if (!sel) return; snap(); const set = new Set(sel); S = S.filter((_, k) => !set.has(k)); clearSel(); changed(); }, 'dng');
+  mk('Done', clearSel, 'ok'); };
+ buildSelBar();
  let tx = null;
- const commitText = () => { if (!tx) return; const t = tx; tx = null; const v = t.ta.value.replace(/\s+$/, ''); t.ta.remove(); if (t.idx != null) { if (!v) { snap(); S.splice(t.idx, 1); } else if (v !== S[t.idx].s) { snap(); S[t.idx].s = v; } S[t.idx] && (S[t.idx].hide = false); } else if (v) { snap(); S.push({t:'text', s:v, c:F.text.cols[F.text.ci], w:F.text.ws[F.text.wi], b:F.text.bold || undefined, p:[[t.x, t.y, .5]]}); } S.forEach(s => delete s.hide); changed(); };
+ const commitText = () => { const fb0 = paper.querySelector('.mp-tfb'); if (fb0) fb0.remove(); if (!tx) return; const t = tx; tx = null; const v = t.ta.value.replace(/\s+$/, ''); t.ta.remove(); if (t.idx != null) { if (!v) { snap(); S.splice(t.idx, 1); } else if (v !== S[t.idx].s) { snap(); S[t.idx].s = v; } S[t.idx] && (S[t.idx].hide = false); } else if (v) { snap(); S.push({t:'text', s:v, c:F.text.cols[F.text.ci], w:F.text.ws[F.text.wi], b:F.text.bold || undefined, i:F.text.it || undefined, u:F.text.ul || undefined, f:F.text.font || 'sans', p:[[t.x, t.y, .5]]}); } S.forEach(s => delete s.hide); changed(); };
+ const tbar = () => { let fb = paper.querySelector('.mp-tfb'); if (!tx) { if (fb) fb.remove(); return; } if (!fb) { fb = el('div', 'mp-tfb'); fb.addEventListener('pointerdown', e => e.preventDefault()); paper.append(fb); } fb.replaceChildren(); const T2 = F.text, upd = () => { tx.touched = true; savePrefs(); tx.restyle(); tbar(); paintBar(); };
+  const fs = el('div', 'fn-seg'); [['sans', 'Aa', 'Sans'], ['serif', 'Aa', 'Serif'], ['hand', 'Aa', 'Handwriting'], ['mono', 'Aa', 'Mono']].forEach(([k, l, n]) => { const b = el('button', (T2.font || 'sans') === k ? 'on' : '', l); b.type = 'button'; b.style.fontFamily = FN_FONTS[k]; b.title = n; b.setAttribute('aria-label', n + ' font'); b.onclick = () => { T2.font = k; upd(); }; fs.append(b); }); fb.append(fs, el('i', 'fn-sep2'));
+  const mk = (l, on, fn, lab, css) => { const b = el('button', 'mp-tfbb' + (on ? ' on' : ''), l); b.type = 'button'; b.setAttribute('aria-label', lab); b.title = lab; if (css) b.style.cssText = css; b.onclick = fn; fb.append(b); };
+  mk('−', false, () => { T2.ws[T2.wi] = Math.max(16, T2.ws[T2.wi] - 2); upd(); }, 'Smaller text'); fb.append(el('span', 'mp-tfs', Math.round(T2.ws[T2.wi] * .5) + ' pt')); mk('+', false, () => { T2.ws[T2.wi] = Math.min(72, T2.ws[T2.wi] + 2); upd(); }, 'Larger text'); fb.append(el('i', 'fn-sep2'));
+  mk('B', T2.bold, () => { T2.bold = !T2.bold; upd(); }, 'Bold', 'font-weight:900'); mk('I', T2.it, () => { T2.it = !T2.it; upd(); }, 'Italic', 'font-style:italic;font-family:Georgia,serif'); mk('U', T2.ul, () => { T2.ul = !T2.ul; upd(); }, 'Underline', 'text-decoration:underline'); fb.append(el('i', 'fn-sep2'));
+  T2.cols.forEach((c, i) => { const b = el('button', 'fn-cs' + (T2.ci === i ? ' on' : '')); b.type = 'button'; const d2 = el('i'); d2.style.background = c; b.append(d2); b.setAttribute('aria-label', 'Text colour ' + (i + 1)); b.onclick = () => { if (T2.ci === i) { openPop('tc' + i, colPop(T2, i), b); return; } T2.ci = i; upd(); }; fb.append(b); });
+  const dn = el('button', 'mp-tfd', 'Done'); dn.type = 'button'; dn.onclick = () => commitText(); fb.append(dn);
+  const bxw = Math.min(paper.clientWidth - 8, 620); fb.style.left = Math.max(4, Math.min(paper.clientWidth - bxw - 4, tx.x * sc - 10)) + 'px'; fb.style.top = Math.max(4, (tx.y - MP.GAP * 1.6) * sc - 50) + 'px'; };
  const startText = (x, y, idx) => { commitText(); const it = idx != null ? S[idx] : null; const line = Math.max(1, Math.round((y - MP.TOP + 20) / MP.GAP)); const bx = it ? it.p[0][0] : Math.max(MP.LM + 16, Math.min(x, MP.W - 120)), by = it ? it.p[0][1] : MP.TOP + line * MP.GAP - 14;
   const ta = el('textarea', 'mp-ta'); ta.value = it ? it.s : ''; ta.setAttribute('aria-label', 'Type on the page'); ta.spellcheck = true; paper.append(ta);
-  tx = {ta, x:bx, y:by, idx, restyle:() => { const st2 = it || {w:F.text.ws[F.text.wi], b:F.text.bold}; if (!it) { st2.w = F.text.ws[F.text.wi]; st2.b = F.text.bold; } else if (tx && tx.ta === ta) { it.w = F.text.ws[F.text.wi]; it.b = F.text.bold || undefined; it.c = F.text.cols[F.text.ci]; } ta.style.font = fnFont(st2, st2.w * sc); ta.style.lineHeight = MP.GAP * sc + 'px'; ta.style.color = inkC(it ? it.c : F.text.cols[F.text.ci]); ta.style.left = bx * sc + 'px'; ta.style.top = (by - MP.GAP / 2 - .35 * st2.w) * sc + 'px'; ta.style.width = (MP.W - 24 - bx) * sc + 'px'; const n = ta.value.split('\n').length; ta.style.height = (n + .4) * MP.GAP * sc + 'px'; }};
-  if (it) { it.hide = true; render(); } tx.restyle(); ta.oninput = () => tx && tx.restyle(); ta.onblur = () => setTimeout(() => { if (tx && tx.ta === ta) commitText(); }, 120); ta.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); ta.blur(); } }); setTimeout(() => ta.focus(), 30); };
+  tx = {ta, x:bx, y:by, idx, restyle:() => { const st2 = it || {}; const T2 = F.text; if (!it || (tx && tx.ta === ta && tx.touched)) { st2.w = T2.ws[T2.wi]; st2.b = T2.bold || undefined; st2.i = T2.it || undefined; st2.u = T2.ul || undefined; st2.f = T2.font || 'sans'; if (it) it.c = T2.cols[T2.ci]; } ta.style.textDecoration = st2.u ? 'underline' : 'none'; ta.style.font = fnFont(st2, st2.w * sc); ta.style.lineHeight = MP.GAP * sc + 'px'; ta.style.color = inkC(it ? it.c : F.text.cols[F.text.ci]); ta.style.left = bx * sc + 'px'; ta.style.top = (by - MP.GAP / 2 - .35 * st2.w) * sc + 'px'; ta.style.width = (MP.W - 24 - bx) * sc + 'px'; const n = ta.value.split('\n').length; ta.style.height = (n + .4) * MP.GAP * sc + 'px'; }};
+  if (it) { it.hide = true; render(); F.text.font = it.f || 'sans'; F.text.bold = !!it.b; F.text.it = !!it.i; F.text.ul = !!it.u; const wi = F.text.ws.indexOf(it.w); if (wi >= 0) F.text.wi = wi; else F.text.ws[F.text.wi] = it.w; const ci = F.text.cols.indexOf(it.c); if (ci >= 0) F.text.ci = ci; else F.text.cols[F.text.ci] = it.c; } tx.restyle(); tbar(); paintBar(); ta.oninput = () => tx && tx.restyle(); ta.onblur = () => setTimeout(() => { if (tx && tx.ta === ta && !paper.querySelector('.mp-tfb:hover') && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.mp-tfb,.fn-pop'))) commitText(); }, 250); ta.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); ta.blur(); } }); setTimeout(() => ta.focus(), 30); };
  const finishShape = () => { if (!cur || cur.t === 'hl') return; const T = curT(); if (!T.shape) return; const sp = fnShape(cur.p); if (sp) { cur.p = sp; cur.shape = 1; render(); } };
  cv.addEventListener('pointerdown', e => {
   if (e.pointerType === 'pen' && !Prefs.pencilSeen) { Prefs.pencilSeen = true; Prefs.pencilOnly = true; savePrefs(); setTouch(); toast('Apple Pencil detected. Your finger now scrolls the page.'); }
+  { const p0 = pt(e); if (p0[0] < MP.LM - 2 && !(e.pointerType === 'touch' && Prefs.pencilOnly && F.tool !== 'text')) { e.preventDefault(); const li = Math.max(1, Math.round((p0[1] - MP.TOP + .1 * MP.GAP) / MP.GAP)); const NB = mpNumbers(S, NBX), info = mpLineInfo(S); if (!info[li]) { toast('Write on this line first, then tap here to add or remove its number.'); return; } const on = !NB.num[li]; NBX[li] = on ? 1 : 0; snap(); dirty = true; drawBg(); clearTimeout(svT); svT = setTimeout(flush, 120); toast(on ? 'Number added to this line.' : 'Number removed. This line continues the one above.'); return; } }
   if (F.tool === 'text') { e.preventDefault(); const p = pt(e); let hit = null; S.forEach((s, i) => { if (s.t !== 'text') return; const b = fnTextBox(s); if (p[0] > b[0] - 8 && p[0] < b[2] + 8 && p[1] > b[1] - 8 && p[1] < b[3] + 8) hit = i; }); closePop(); clearSel(); startText(p[0], p[1], hit); return; }
   if (e.pointerType === 'touch' && Prefs.pencilOnly) return; if (pid != null) return; closePop(); if (!calP.hidden) { calP.hidden = true; cb.classList.remove('on'); }
   e.preventDefault(); pid = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (x) {} const p = pt(e);
@@ -4910,7 +4954,8 @@ async function openMindset() {
    if ((p[0] - l[0]) ** 2 + (p[1] - l[1]) ** 2 < .5) return; if (cur.t === 'hl' && F.hl.straight) { cur.p = [cur.p[0], [p[0], cur.p[0][1], .5]]; return; } if (cur.edge != null) p = onEdge(p, cur.edge); cur.p.push(p); });
   render(); clearTimeout(holdT); if (cur.t !== 'hl' && cur.edge == null) holdT = setTimeout(finishShape, 650); });
  const end = e => { if (e.pointerId !== pid) return; pid = null; clearTimeout(holdT);
-  if (lasso) { const poly0 = lasso; lasso = null; ovg(); let poly = poly0; if (F.lasso.mode === 'rect') { const a = poly0[0], b = poly0[poly0.length - 1]; poly = [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]]; } if (poly0.length > 2) { const ids = []; S.forEach((s, i) => { if (s.t === 'text') { const b = fnTextBox(s); if (fnInPoly((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, poly)) ids.push(i); return; } const inN = s.p.filter(q => fnInPoly(q[0], q[1], poly)).length; if (inN && inN >= s.p.length * .5) ids.push(i); }); if (ids.length) { sel = ids; drawSel(); } } return; }
+  if (lasso) { const poly0 = lasso; lasso = null; ovg(); let poly = poly0; if (F.lasso.mode === 'rect') { const a = poly0[0], b = poly0[poly0.length - 1]; poly = [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]]; } const pb = fnBBox([{w:0, p:poly0}]); if (pb[2] - pb[0] < 10 && pb[3] - pb[1] < 10) { const q = poly0[0]; let hit = -1; S.forEach((s2, k) => { if (s2.t === 'text') { const b = fnTextBox(s2); if (q[0] > b[0] - 6 && q[0] < b[2] + 6 && q[1] > b[1] - 6 && q[1] < b[3] + 6) hit = k; } else if (s2.p.some(p => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < (14 + s2.w / 2) ** 2)) hit = k; }); if (hit >= 0) { sel = [hit]; drawSel(); } return; }
+  if (poly0.length > 2) { const ids = []; S.forEach((s, i) => { if (s.t === 'text') { const b = fnTextBox(s); if (fnInPoly((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, poly)) ids.push(i); return; } const inN = s.p.filter(q => fnInPoly(q[0], q[1], poly)).length; if (inN && inN >= s.p.length * .5) ids.push(i); }); if (ids.length) { sel = ids; drawSel(); } } return; }
   if (drag) { const m = drag.moved; drag = null; if (!m) UND.pop(); changed(); drawSel(); return; }
   if (erasing) { erasing = null; ovg(); if (UND.length && UND[UND.length - 1] === JSON.stringify(S)) UND.pop(); if (F.er.back && F.prev && F.prev !== 'er') { F.tool = F.prev; savePrefs(); } changed(); return; }
   if (cur) { delete cur.sm; delete cur.edge; delete cur.shape; cur = null; changed(); } };
@@ -4922,22 +4967,24 @@ async function openMindset() {
  const docDown = e => { if (!W.isConnected) { document.removeEventListener('pointerdown', docDown, true); fl.remove(); pop.remove(); return; } if (!pop.hidden && !pop.contains(e.target) && !fl.contains(e.target)) closePop(); if (!calP.hidden && !calP.contains(e.target) && !cb.contains(e.target)) { calP.hidden = true; cb.classList.remove('on'); } if (!ppP.hidden && !ppP.contains(e.target) && !ppB.contains(e.target)) { ppP.hidden = true; ppB.classList.remove('on'); } };
  document.addEventListener('pointerdown', docDown, true);
  MP.flush = () => { commitText(); return flush(); };
- const onHide = () => { if (document.visibilityState === 'hidden') MP.flush(); }; document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', MP.flush);
- const gone = () => { if (!W.isConnected) { fl.remove(); pop.remove(); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', MP.flush); } }; window.addEventListener('hashchange', () => { MP.flush(); setTimeout(gone, 50); });
- setTouch(); paintSt(); layout(); drawBg(); paintBar(); requestAnimationFrame(() => { placeFl(); if (!F.pos) { const r = fl.getBoundingClientRect(); F.pos = {x:r.left / innerWidth, y:r.top / innerHeight}; savePrefs(); } }); if (!Prefs.noList) renderMindList();
+ const onHide = () => { if (document.visibilityState === 'hidden' && MP.flush) MP.flush(); }; document.addEventListener('visibilitychange', onHide); const onPH = () => { if (MP.flush) MP.flush(); }; window.addEventListener('pagehide', onPH);
+ const gone = () => { if (!W.isConnected) { fl.remove(); pop.remove(); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', onPH); } }; window.addEventListener('hashchange', () => { if (MP.flush) MP.flush(); setTimeout(gone, 50); });
+ setTouch(); paintSt(); layout(); drawBg(); paintBar(); requestAnimationFrame(() => { placeFl(); if (!F.pos) { const r = fl.getBoundingClientRect(); F.pos = {x:r.left / innerWidth, y:r.top / innerHeight}; savePrefs(); } }); if (!Prefs.noList) renderHwList(MODE);
  window.addEventListener('resize', () => { if (fl.isConnected) placeFl(); });
  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!paper.isConnected) { ro.disconnect(); fl.remove(); pop.remove(); return; } if (Math.abs(paper.clientWidth - layW) > 2) { commitText(); layout(); drawBg(); placeFl(); } }); ro.observe(paper); }
 }
-async function renderMindList() {
- const my = LT, rows = $('#rows'); setLT('Manifestation & Gratitude'); rows.replaceChildren();
- const nb = el('button', 'nrow'); nb.style.cssText = 'color:var(--acc);font-weight:600;width:100%'; nb.textContent = '+ Today’s Page'; nb.onclick = () => { mindSel = ymd(new Date()); location.hash = 'f-mindset'; openMindset(); renderMindList(); }; rows.append(nb);
- await mpSeedDemo(); const ix = await mpIdx(); if (LT !== my) return; const td = ymd(new Date()), days = Object.keys(ix).filter(k => ix[k]); if (!days.includes(td)) days.push(td); days.sort().reverse(); const box = el('div', 'mp-list'); rows.append(box);
+async function renderMindList() { return renderHwList('mind'); }
+async function renderHwList(MODE) {
+ const HC = HWC[MODE];
+ const my = LT, rows = $('#rows'); setLT(HC.title); rows.replaceChildren();
+ const nb = el('button', 'nrow'); nb.style.cssText = 'color:var(--acc);font-weight:600;width:100%'; nb.textContent = MODE === 'dump' ? 'This Year’s Brain Dump' : '+ Today’s Page'; nb.onclick = () => { HC.sel = MODE === 'dump' ? String(new Date().getFullYear()) : ymd(new Date()); location.hash = HC.hash; openHw(MODE); renderMindList(); }; rows.append(nb);
+ if (MODE === 'mind') await mpSeedDemo(); const ix = await mpIdx(MODE); if (LT !== my) return; const YRM = MODE === 'dump', td = YRM ? String(new Date().getFullYear()) : ymd(new Date()), days = Object.keys(ix).filter(k => ix[k] && (!YRM || k.length === 4)); if (!days.includes(td)) days.push(td); days.sort().reverse(); const box = el('div', 'mp-list'); rows.append(box);
  const nW = days.filter(k => ix[k]).length; $('#lCount').textContent = nW + (nW === 1 ? ' page' : ' pages');
- let gp = ''; days.forEach(dd => { const gg = groupOf('g' + dd); if (gg !== gp) { gp = gg; box.append(el('div', 'grp', gg)); }
-  const d = pYmd(dd), wr = !!ix[dd], smp = (Prefs.mpSamples || []).includes(dd), c = el('button', 'mp-card hand' + (curFolder === 'mindset' && mindSel === dd ? ' cur' : '')), ic = el('span', 'mp-ic'); ic.innerHTML = hsvg('pen', 2);
-  const tx = el('div', 'mp-tx'); tx.append(el('b', '', d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear()), el('small', '', DOW[d.getDay()] + (smp ? ' · Sample' : '')));
+ let gp = ''; days.forEach(dd => { if (!YRM) { const gg = groupOf('g' + dd); if (gg !== gp) { gp = gg; box.append(el('div', 'grp', gg)); } }
+  const d = YRM ? new Date(+dd, 0, 1) : pYmd(dd), wr = !!ix[dd], smp = MODE === 'mind' && (Prefs.mpSamples || []).includes(dd), c = el('button', 'mp-card hand' + (curFolder === HC.folder && HC.sel === dd ? ' cur' : '')), ic = el('span', 'mp-ic'); ic.innerHTML = hsvg('pen', 2);
+  const tx = el('div', 'mp-tx'); tx.append(el('b', '', YRM ? 'Brain Dump ' + dd : d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear()), el('small', '', YRM ? (dd === td ? 'This year' : 'Year page') : DOW[d.getDay()] + (smp ? ' · Sample' : '')));
   c.append(ic, tx); if (wr) { const tk = el('span', 'mp-tick'); tk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; c.append(tk); }
-  c.onclick = () => { mindSel = dd; if (location.hash !== '#f-mindset') location.hash = 'f-mindset'; else openMindset(); box.querySelectorAll('.mp-card').forEach(x => x.classList.toggle('cur', x === c)); }; box.append(c); });
+  c.onclick = () => { HC.sel = dd; if (location.hash !== '#' + HC.hash) location.hash = HC.hash; else openHw(MODE); box.querySelectorAll('.mp-card').forEach(x => x.classList.toggle('cur', x === c)); }; box.append(c); });
 }
 
 async function openMindsetOld() {
@@ -5785,7 +5832,8 @@ async function renderMindListOld() {
 }
 function newMind(forDs) { mindSel = typeof forDs === 'string' ? forDs : ymd(new Date()); location.hash = 'f-mindset'; return; }
 function newMindOld(forDs) { const t = typeof forDs === 'string' ? forDs : ymd(new Date()); let n = 1; const used = k => INDEX[k] || (curKey === k && pad && pad.strokes.length) || (n === 1 && INDEX['g' + t]); while (used('g' + t + '-' + p2(n))) n++; location.hash = 'g' + t + '-' + p2(n); setPane('ed'); }
-function newDump() {
+function newDump() { dumpSel = String(new Date().getFullYear()); location.hash = 'f-dump'; }
+function newDumpOld() {
  const t = ymd(new Date()); let n = 1; while (INDEX['b' + t + '-' + p2(n)] || (curKey === 'b' + t + '-' + p2(n) && pad && pad.strokes.length)) n++;
  location.hash = 'b' + t + '-' + p2(n); setPane('ed');
 }
@@ -6823,6 +6871,7 @@ function renderList() {
  if (f === 'calendar') { renderCalendar(); renderSide(); return; }
  if (f === 'habits') { renderHabitList(); renderSide(); return; }
  if (f === 'mindset') { renderMindList(); renderSide(); return; }
+ if (f === 'dump') { renderHwList('dump'); renderSide(); return; }
  if (false) { setLT('Manifestation & Gratitude'); $('#lCount').textContent = ''; renderSide(); return; }
  if (f === 'home') { setLT('Home'); $('#lCount').textContent = ''; renderSide(); return; }
  if (f === 'goalhub') { setLT('Goals & Reviews'); $('#lCount').textContent = ''; renderSide(); return; }
@@ -6938,7 +6987,7 @@ $('#newBtn').onclick = () => { const now = new Date(), y = now.getFullYear(), f 
  if (f === 'habits') { editHabit(null); return; }
  if (f === 'goals') { addMonths(curKey && /^[yqm]/.test(curKey) ? curKey.slice(1, 5) : y); return; }
  if (COLS[f]) { editItem(f, null); return; }
- if (f === 'dump') { newDump(); return; }
+ if (f === 'dump') { dumpSel = String(new Date().getFullYear()); location.hash = 'f-dump'; return; }
  if (f === 'mindset') { newMind(); return; }
  if (f === 'money') { editTx(null, 'expense'); return; }
  if (f === 'timetable') { openTimetable(); return; }
@@ -7277,6 +7326,7 @@ addEventListener('pagehide', flushAll);
 /* ---------- Router ---------- */
 function route() {
  const h = (location.hash || '').slice(1); let m;
+ setTimeout(() => { try { renderSide(); } catch (e) {} }, 0);
  if (!fullHash(h)) document.body.classList.remove('habfull');
  if (RIT && h !== RIT.key && h !== 'f-morning') RIT = null;
  if ($('#app').classList.contains('nolist') && !Prefs.noList && !fullHash(h)) { $('#app').classList.remove('nolist'); $('#panelBtn').hidden = false; setTimeout(() => pad && pad.resize(), 260); }
@@ -7285,7 +7335,8 @@ function route() {
  if (/^f-(pinned|archive|trash)$/.test(h)) { const f = h.slice(2); curFolder = f; openMetaView(f); setPane(matchMedia('(max-width:760px)').matches ? 'list' : 'ed'); return; }
  if (h === 'f-progress') { location.replace('#f-morning'); return; }
  if (h === 'f-calendar') { location.replace('#f-habits'); return; }
- if (h === 'f-mindset') { if (curFolder !== 'mindset') { Prefs.noList = true; savePrefs(); } curFolder = 'mindset'; openMindset(); setPane('ed'); applyCollapse(); return; }
+ if (h === 'f-mindset') { if (curFolder !== 'mindset') { Prefs.noList = true; savePrefs(); } curFolder = 'mindset'; openMindset(); setPane('ed'); applyCollapse(); renderSide(); return; }
+ if (h === 'f-dump') { if (curFolder !== 'dump') { Prefs.noList = true; savePrefs(); } curFolder = 'dump'; openDump(); setPane('ed'); applyCollapse(); renderSide(); return; }
  if (h === 'f-home') { curFolder = 'home'; openHome(); setPane('ed'); applyCollapse(); return; }
  if (h === 'f-goalhub') { location.replace('#f-goalboard'); return; }
  if (h === 'f-goalboard') { curFolder = 'goalboard'; openBoard(); setPane('ed'); applyCollapse(); return; }
@@ -7293,7 +7344,7 @@ function route() {
  if (h === 'f-habits' || h === 'habits') { curFolder = 'habits'; openHabits(); setPane('ed'); applyCollapse(); return; }
  if ((m = /^c-(\w+)$/.exec(h)) && COLS[m[1]]) { curFolder = m[1]; openCollection(m[1]); setPane(m[1] === 'events' && matchMedia('(max-width:760px)').matches ? 'list' : 'ed'); applyCollapse(); return; }
  if (/^f-(year|quarter|month)$/.test(h)) { location.replace('#f-goals'); return; }
- if ((m = /^f-(dump|review|self)$/.exec(h))) { const ty = {dump:'b', review:'r', self:'w'}[m[1]], ks = Object.keys(INDEX).filter(k => (ty === 'r' ? 'rae'.includes(k[0]) : k[0] === ty) && INDEX[k].n).sort((x, y) => (INDEX[y].u || 0) - (INDEX[x].u || 0)); curFolder = m[1];
+ if ((m = /^f-(review|self)$/.exec(h))) { const ty = {review:'r', self:'w'}[m[1]], ks = Object.keys(INDEX).filter(k => (ty === 'r' ? 'rae'.includes(k[0]) : k[0] === ty) && INDEX[k].n).sort((x, y) => (INDEX[y].u || 0) - (INDEX[x].u || 0)); curFolder = m[1];
   openPage(ks.length ? ks[0] : ty === 'b' ? 'b' + ymd(new Date()) + '-01' : ty === 'r' ? 'r' + ym(new Date()) : 'w' + new Date().getFullYear()); setPane(matchMedia('(max-width:760px)').matches ? 'list' : 'ed'); return; }
  if ((m = /^f-(\w+)$/.exec(h)) && FOLDERS.some(f => f.k === m[1])) { curFolder = m[1]; if (!curKey && !pad) openPage(todayKey()); curFolder = m[1]; renderList(); setPane('list'); return; }
  if (/^(d\d{4}-\d{2}-\d{2}|y\d{4}|w\d{4}|b\d{4}-\d{2}-\d{2}-\d{2}|q\d{4}-[1-4]|v\d{4}|[mr]\d{4}-\d{2}|k\d{4}-\d{2}-\d{2}|p\d{10}|g\d{4}-\d{2}-\d{2}(?:-\d{2})?|a\d{4}|e\d{4}-[1-4])$/.test(h)) { openPage(h); setPane('ed'); syncRitBar(); return; }
