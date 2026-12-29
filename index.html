@@ -7000,5 +7000,54 @@ window.aurumSync = (ev, p) => { try {
 })();
 }
 </script>
+<style id="simple-ios">
+#pomoBtn,#stickyBtn,#themeBtn,#eclk,#jumpRow,.gent,.gback{display:none!important}
+#gotoBtn{display:inline-flex!important}
+.qcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.qcal button{aspect-ratio:1;border-radius:50%;position:relative}
+.qcal .on{box-shadow:0 0 0 2px var(--acc)}
+.qcal .ink::after{content:'';position:absolute;left:calc(50% - 2px);bottom:4px;width:4px;height:4px;border-radius:2px;background:var(--acc)}
+.qhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qhd button{font-size:24px;padding:4px 14px}
+</style>
+<script>
+(() => {
+ const day = () => ymd(new Date());
+ const gPage = () => mindPages(day())[0] || 'g' + day() + '-01';
+ TPL.d.secs = [['Journal', '#3f7bd9', 1600]];
+ TPL.g.secs = [['Gratitude & Manifestation', '#c9a227', 1160, 'num']];
+ window.openMindset = () => location.replace('#' + gPage());
+ // handwriting only
+ const pen = () => { if (Prefs.tool === 'text') Prefs.tool = 'pen'; };
+ const bp = buildPal; window.buildPal = () => { pen(); bp(); document.querySelectorAll('#pal [aria-label^="Text"]').forEach(b => b.remove()); };
+ const mf = moreFly; window.moreFly = (...a) => { mf(...a); document.querySelectorAll('#fly button').forEach(b => { if (/^\s*text/i.test(b.textContent)) b.remove(); }); };
+ // calendar only on demand
+ function quickCal(month = ym(new Date())) {
+  const [y, m] = month.split('-').map(Number), box = el('div'), hd = el('div', 'qhd'), g = el('div', 'qcal');
+  const close = () => { $('#modal').hidden = true; };
+  const nav = (t, k, l) => { const b = el('button', '', t); b.setAttribute('aria-label', l); b.onclick = () => quickCal(ym(new Date(y, m - 1 + k, 1))); return b; };
+  hd.append(nav('‹', -1, 'Previous month'), el('b', '', MON[m - 1] + ' ' + y), nav('›', 1, 'Next month'));
+  ['M','T','W','T','F','S','S'].forEach(x => g.append(el('small', '', x)));
+  for (let i = (new Date(y, m - 1, 1).getDay() + 6) % 7; i > 0; i--) g.append(el('span'));
+  for (let i = 1; i <= new Date(y, m, 0).getDate(); i++) {
+   const ds = month + '-' + p2(i), k = 'd' + ds, b = el('button', (ds === day() ? 'on' : '') + (INDEX[k] && INDEX[k].n ? ' ink' : ''), String(i));
+   b.onclick = () => { close(); location.hash = k; setPane('ed'); }; g.append(b);
+  }
+  box.append(hd, g); dialog('Calendar', box, [{t:'Close', v:0}]);
+ }
+ $('#gotoBtn').onclick = () => quickCal();
+ window.drawTabbar = () => {
+  const tb = $('#tabbar'); if (!tb) return; tb.replaceChildren();
+  const item = (icon, label, on, fn) => { const b = el('button', on ? 'on' : ''); b.innerHTML = icon; b.append(el('span', '', label)); b.onclick = fn; tb.append(b); };
+  const go = k => { location.hash = k; setPane('ed'); };
+  item(I.folder, 'Journal', curKey && curKey[0] === 'd', () => go('d' + day()));
+  item(I.spark, 'Gratitude', curKey && curKey[0] === 'g', () => go(gPage()));
+  item(I.cal, 'Calendar', false, () => quickCal());
+  item(I.folder.replace(/<svg[\s\S]*<\/svg>/, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'), 'More', false, () => $('#menuL').click());
+ };
+ addEventListener('hashchange', () => setTimeout(drawTabbar, 100));
+ addEventListener('load', () => setTimeout(() => { pen(); if (!location.hash) location.replace('#d' + day()); drawTabbar(); buildPal(); }, 400));
+})();
+</script>
 </body>
 </html>
