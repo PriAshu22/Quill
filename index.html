@@ -2583,6 +2583,9 @@ input[type=checkbox]{accent-color:var(--ok)}
 .mp-pps.dots{background-image:radial-gradient(rgba(150,120,60,.7) 1px,transparent 1.4px);background-size:10px 10px}
 .fn-hex{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.fn-hex i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(127,127,127,.4);flex:none}.fn-hex span{flex:1;font-weight:700;font-size:13px}.fn-hex .fld{width:110px;height:36px;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}
 .fn-cg{grid-template-columns:repeat(8,1fr)!important;gap:8px!important}
+
+.mp-paper,.mp-paper canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.h2-st.tk{width:26px;height:26px;padding:0;border-radius:50%;display:grid;place-items:center;background:#2fb35a;color:#fff}.h2-st.tk svg{width:15px;height:15px;margin:0}
 </style>
 <div id="scrim" hidden></div>
 <div id="toast" role="status"></div>
@@ -4745,7 +4748,7 @@ async function openMindset() {
   [['lined', 'Lined'], ['grid', 'Grid'], ['dots', 'Dot Grid'], ['blank', 'Blank']].forEach(([k, l]) => { const b = el('button', 'mp-pp' + (BG === k ? ' on' : '')); b.type = 'button'; const sw2 = el('span', 'mp-pps ' + k); b.append(sw2, el('b', '', l)); b.onclick = () => { BG = k; dirty = true; flush(); drawBg(); drawPP(); }; gr.append(b); }); ppP.append(gr);
   const po = el('label', 'fn-sw'); const ck = el('input'); ck.type = 'checkbox'; ck.checked = (F.paper || 'lined') === BG; ck.onchange = () => { F.paper = ck.checked ? BG : 'lined'; savePrefs(); }; po.append(el('span', '', 'Use for New Pages'), ck, el('i')); ppP.append(po); };
  ppB.onclick = () => { ppP.hidden = !ppP.hidden; ppB.classList.toggle('on', !ppP.hidden); if (!ppP.hidden) drawPP(); calP.hidden = true; cb.classList.remove('on'); };
- nav.append(st, tb, pv, nx, cb, ppB, pgB); hd.append(ttl, nav); W.append(hd);
+ nav.append(tb, pv, nx, cb, ppB, pgB); hd.append(ttl, nav); W.append(hd);
  /* calendar popover (hidden until the button is tapped) */
  const calP = el('div', 'mp-cal'); calP.hidden = true; W.append(calP, ppP); let calM = ds.slice(0, 7);
  const drawCal = async () => { calP.replaceChildren(); const [y, m] = calM.split('-').map(Number), days = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
@@ -4763,12 +4766,12 @@ async function openMindset() {
  const tools = el('div', 'fn-tools'), ctx = el('div', 'fn-ctx'), hist = el('div', 'fn-hist'), minB = el('button', 'fn-t fn-minb'); minB.setAttribute('aria-label', 'Collapse toolbar');
  fl.append(grip, tools, el('i', 'fn-sep'), ctx, el('i', 'fn-sep fn-hs'), hist, minB); document.body.append(fl);
  const pop = el('div', 'fn-pop'); pop.hidden = true; document.body.append(pop);
- const placeFl = () => { const r = fl.getBoundingClientRect(), vw = innerWidth, vh = innerHeight; let p = F.pos; if (!p) { const pr = paper.getBoundingClientRect(); p = {x:(Math.max(8, pr.left + (pr.width - r.width) / 2)) / vw, y:Math.min(vh - r.height - 12, Math.max(70, pr.top - r.height - 10)) / vh}; }
+ const placeFl = () => { const r = fl.getBoundingClientRect(), vw = innerWidth, vh = innerHeight; if (F.posV !== 2) { F.pos = null; F.posV = 2; } let p = F.pos; if (!p) { const pr = paper.getBoundingClientRect(); p = {x:(Math.max(8, pr.left + (pr.width - r.width) / 2)) / vw, y:(vh - r.height - 22) / vh}; }
   const x = Math.max(6, Math.min(vw - r.width - 6, p.x * vw)), y = Math.max(6, Math.min(vh - r.height - 6, p.y * vh)); fl.style.left = x + 'px'; fl.style.top = y + 'px'; };
  { let dg = null; grip.addEventListener('pointerdown', e => { e.preventDefault(); const r = fl.getBoundingClientRect(); dg = {dx:e.clientX - r.left, dy:e.clientY - r.top}; grip.setPointerCapture(e.pointerId); fl.classList.add('drag'); closePop(); });
   grip.addEventListener('pointermove', e => { if (!dg) return; const r = fl.getBoundingClientRect(); const x = Math.max(6, Math.min(innerWidth - r.width - 6, e.clientX - dg.dx)), y = Math.max(6, Math.min(innerHeight - r.height - 6, e.clientY - dg.dy)); fl.style.left = x + 'px'; fl.style.top = y + 'px'; });
   const up = () => { if (!dg) return; dg = null; fl.classList.remove('drag'); const r = fl.getBoundingClientRect(); F.pos = {x:r.left / innerWidth, y:r.top / innerHeight}; savePrefs(); }; grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up); }
- minB.onclick = () => { F.min = !F.min; savePrefs(); closePop(); paintBar(); placeFl(); };
+ minB.onclick = () => { F.min = !F.min; savePrefs(); closePop(); paintBar(); requestAnimationFrame(placeFl); };
  const closePop = () => { pop.hidden = true; pop.dataset.k = ''; };
  const openPop = (k, build, anchor) => { if (!pop.hidden && pop.dataset.k === k) { closePop(); return; } pop.replaceChildren(); pop.dataset.k = k; build(pop); pop.hidden = false;
   const r = fl.getBoundingClientRect(), a = (anchor || fl).getBoundingClientRect(), pw = pop.offsetWidth, ph2 = pop.offsetHeight; let x = Math.max(8, Math.min(innerWidth - pw - 8, a.left + a.width / 2 - pw / 2)), y = r.bottom + 10; if (y + ph2 > innerHeight - 8) y = Math.max(8, r.top - ph2 - 10); pop.style.left = x + 'px'; pop.style.top = y + 'px'; };
@@ -4818,7 +4821,7 @@ async function openMindset() {
    T.ws.forEach((w, i) => { const b = el('button', 'fn-ws' + (T.wi === i ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-label', 'Thickness ' + fnMM(w) + (T.wi === i ? ', tap to change' : '')); const d2 = el(F.tool === 'text' ? 'span' : 'i', F.tool === 'text' ? 'fn-tz' : ''); if (F.tool === 'text') { d2.textContent = 'A'; d2.style.fontSize = Math.round(10 + i * 4) + 'px'; d2.style.color = inkC(T.cols[T.ci]); b.append(d2); b.onclick = () => { if (T.wi === i) { openPop('text', POPS.text, b); return; } T.wi = i; savePrefs(); paintBar(); closePop(); if (tx) tx.restyle(); }; ctx.append(b); return; } const z = F.tool === 'hl' ? Math.min(18, 4 + w / 3.2) : Math.min(16, 3 + w * 1.5); d2.style.width = d2.style.height = z + 'px'; d2.style.background = inkC(T.cols[T.ci]); if (F.tool === 'hl') { d2.style.borderRadius = '3px'; d2.style.opacity = '.7'; } b.append(d2); b.onclick = () => { if (T.wi === i) { openPop('w' + i, wPop(T, i), b); return; } T.wi = i; savePrefs(); paintBar(); closePop(); }; ctx.append(b); }); }
   else if (F.tool === 'er') ctx.append(el('span', 'fn-hint', (F.er.mode === 'stroke' ? 'Whole Stroke' : 'Partial') + ' · tap eraser for options'));
   else ctx.append(el('span', 'fn-hint', (F.lasso.mode === 'rect' ? 'Drag a box' : 'Circle writing') + ' to select'));
-  ub.disabled = !UND.length; rb.disabled = !RED.length; requestAnimationFrame(placeFl); };
+  ub.disabled = !UND.length; rb.disabled = !RED.length; };
  const ub = el('button', 'fn-t'); ub.innerHTML = FN_IC.undo; ub.setAttribute('aria-label', 'Undo'); ub.title = 'Undo'; const rb = el('button', 'fn-t'); rb.innerHTML = FN_IC.redo; rb.setAttribute('aria-label', 'Redo'); rb.title = 'Redo'; hist.append(ub, rb);
  /* paper */
  const paper = el('div', 'mp-paper'), bg = el('canvas', 'mp-bg'), cv = el('canvas', 'mp-ink'), ov = el('canvas', 'mp-ov'), ph = el('p', 'mp-ph', ds === td ? 'Write what you’re grateful for and what you’re manifesting today.' : 'Nothing written on this day yet.');
@@ -4826,7 +4829,7 @@ async function openMindset() {
  paper.append(bg, cv, ov, ruler, ph, selBar); W.append(paper);
  const more = el('button', 'mp-more', '+ More Lines'); more.type = 'button'; W.append(more);
  let UND = [], RED = [], lines = 24, sc = 1, dpr = 1, sel = null, lastLines = 0;
- const needLines = () => { let maxY = 0; S.forEach(s => s.p.forEach(p => { if (p[1] > maxY) maxY = p[1]; })); return Math.max(24, Math.ceil((maxY - MP.TOP) / MP.GAP) + 6, lastLines); };
+ const needLines = () => { let maxY = 0; S.forEach(s => s.p.forEach(p => { if (p[1] > maxY) maxY = p[1]; })); const want = Math.ceil((maxY - MP.TOP) / MP.GAP) + 4; return Math.max(24, lastLines, want > lines ? Math.ceil((want + 6) / 6) * 6 : lines); };
  const drawBg = () => { const wpx = paper.clientWidth || 800, hpx = parseFloat(paper.style.height) || 0, g = bg.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const dk = isDark(); g.clearRect(0, 0, wpx, hpx);
   const used = mpLinesUsed(S), num = {}; used.forEach((l, i) => num[l] = i + 1); const nextL = used.length ? used[used.length - 1] + 1 : 1;
   g.lineWidth = 1; g.font = '700 ' + Math.max(10, 20 * sc) + 'px -apple-system, system-ui, sans-serif'; g.textAlign = 'right';
@@ -4842,7 +4845,7 @@ async function openMindset() {
   render(); paintRuler(); };
  const render = () => { const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cv.width, cv.height); const dk = isDark(); S.filter(s => s.t === 'hl').forEach(s => fnDraw(g, s, sc, dk)); S.filter(s => s.t !== 'hl').forEach(s => fnDraw(g, s, sc, dk)); ph.hidden = S.length > 0; drawSel(); paintSt(); };
  const snap = () => { UND.push(JSON.stringify(S)); if (UND.length > 80) UND.shift(); RED = []; };
- let svT = 0, dirty = false; const changed = () => { render(); if (needLines() !== lines) layout(); drawBg(); paintBar(); dirty = true; clearTimeout(svT); svT = setTimeout(flush, 120); };
+ let svT = 0, dirty = false; const changed = () => { render(); if (needLines() > lines) layout(); drawBg(); paintBar(); dirty = true; clearTimeout(svT); svT = setTimeout(flush, 120); };
  const flush = () => { clearTimeout(svT); if (!dirty) return; dirty = false; return save(); };
  const save = async () => { const keep = S.map(s => { const o = {t:s.t, c:s.c, w:+(+s.w).toFixed(2), p:s.p.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, Math.round((p[2] == null ? .5 : p[2]) * 100) / 100])}; if (s.k) o.k = s.k; if (s.o != null && s.o !== 1) o.o = s.o; if (s.pr === false) o.pr = false; if (s.t === 'text') { o.s = s.s; if (s.b) o.b = true; } return o; });
   await Store.set('mp_' + ds, {s:keep, bg:BG}); const n = keep.length ? Math.max(1, mpLinesUsed(keep).length) : 0; if (Prefs.mpSamples && Prefs.mpSamples.includes(ds)) { Prefs.mpSamples = Prefs.mpSamples.filter(x => x !== ds); savePrefs(); }
@@ -4912,12 +4915,16 @@ async function openMindset() {
   if (erasing) { erasing = null; ovg(); if (UND.length && UND[UND.length - 1] === JSON.stringify(S)) UND.pop(); if (F.er.back && F.prev && F.prev !== 'er') { F.tool = F.prev; savePrefs(); } changed(); return; }
   if (cur) { delete cur.sm; delete cur.edge; delete cur.shape; cur = null; changed(); } };
  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+ const stopStylus = e => { const t = e.touches && e.touches[0]; if (!t) return; if (t.touchType === 'stylus' || !Prefs.pencilOnly || pid != null) { if (e.cancelable) e.preventDefault(); } };
+ cv.addEventListener('touchstart', stopStylus, {passive:false}); cv.addEventListener('touchmove', stopStylus, {passive:false});
+ const scr = $('#scroll'); let lockTop = null; if (scr) scr.addEventListener('scroll', () => { if (pid != null && lockTop != null && scr.scrollTop !== lockTop) scr.scrollTop = lockTop; }, {passive:true});
+ cv.addEventListener('pointerdown', () => { lockTop = scr ? scr.scrollTop : null; }, true);
  const docDown = e => { if (!W.isConnected) { document.removeEventListener('pointerdown', docDown, true); fl.remove(); pop.remove(); return; } if (!pop.hidden && !pop.contains(e.target) && !fl.contains(e.target)) closePop(); if (!calP.hidden && !calP.contains(e.target) && !cb.contains(e.target)) { calP.hidden = true; cb.classList.remove('on'); } if (!ppP.hidden && !ppP.contains(e.target) && !ppB.contains(e.target)) { ppP.hidden = true; ppB.classList.remove('on'); } };
  document.addEventListener('pointerdown', docDown, true);
  MP.flush = () => { commitText(); return flush(); };
  const onHide = () => { if (document.visibilityState === 'hidden') MP.flush(); }; document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', MP.flush);
  const gone = () => { if (!W.isConnected) { fl.remove(); pop.remove(); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', MP.flush); } }; window.addEventListener('hashchange', () => { MP.flush(); setTimeout(gone, 50); });
- setTouch(); paintSt(); layout(); drawBg(); paintBar(); if (!Prefs.noList) renderMindList();
+ setTouch(); paintSt(); layout(); drawBg(); paintBar(); requestAnimationFrame(() => { placeFl(); if (!F.pos) { const r = fl.getBoundingClientRect(); F.pos = {x:r.left / innerWidth, y:r.top / innerHeight}; savePrefs(); } }); if (!Prefs.noList) renderMindList();
  window.addEventListener('resize', () => { if (fl.isConnected) placeFl(); });
  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!paper.isConnected) { ro.disconnect(); fl.remove(); pop.remove(); return; } if (Math.abs(paper.clientWidth - layW) > 2) { commitText(); layout(); drawBg(); placeFl(); } }); ro.observe(paper); }
 }
@@ -4928,7 +4935,7 @@ async function renderMindList() {
  const nW = days.filter(k => ix[k]).length; $('#lCount').textContent = nW + (nW === 1 ? ' page' : ' pages');
  let gp = ''; days.forEach(dd => { const gg = groupOf('g' + dd); if (gg !== gp) { gp = gg; box.append(el('div', 'grp', gg)); }
   const d = pYmd(dd), wr = !!ix[dd], smp = (Prefs.mpSamples || []).includes(dd), c = el('button', 'mp-card hand' + (curFolder === 'mindset' && mindSel === dd ? ' cur' : '')), ic = el('span', 'mp-ic'); ic.innerHTML = hsvg('pen', 2);
-  const tx = el('div', 'mp-tx'); tx.append(el('b', '', d.getDate() + ' ' + MON[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear() + ' · ' + DOW[d.getDay()].slice(0, 3)), el('small', '', wr ? ix[dd] + (ix[dd] === 1 ? ' line' : ' lines') + ' written' + (smp ? ' · Sample' : '') : 'Not written yet'));
+  const tx = el('div', 'mp-tx'); tx.append(el('b', '', d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear()), el('small', '', DOW[d.getDay()] + (smp ? ' · Sample' : '')));
   c.append(ic, tx); if (wr) { const tk = el('span', 'mp-tick'); tk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; c.append(tk); }
   c.onclick = () => { mindSel = dd; if (location.hash !== '#f-mindset') location.hash = 'f-mindset'; else openMindset(); box.querySelectorAll('.mp-card').forEach(x => x.classList.toggle('cur', x === c)); }; box.append(c); });
 }
@@ -5047,7 +5054,7 @@ async function openHome() {
  const grid = el('div', 'h2-grid'), A = el('div', 'h2-col'), B = el('div', 'h2-col'); grid.append(A, B); w.append(grid);
  const card = (cls, title, host) => { const c = el('section', 'h2-card ' + cls), h = el('div', 'h2-ch'); h.append(el('h3', '', title)); c.append(h); host.append(c); return [c, h]; };
  // Manifestation
- { const [c, h] = card('h2-mind', 'Manifestation & Gratitude', A); const ix = await mpIdx(), wr0 = !!ix[ds]; const st = el('span', 'h2-st' + (wr0 ? ' ok' : '')); st.innerHTML = wr0 ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Written' : 'Not yet'; h.append(st);
+ { const [c, h] = card('h2-mind', 'Manifestation & Gratitude', A); const ix = await mpIdx(), wr0 = !!ix[ds]; const st = el('span', 'h2-st' + (wr0 ? ' ok' : '')); if (wr0) { st.classList.add('tk'); st.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; st.setAttribute('aria-label', 'Done'); h.append(st); }
    if (wr0) { const tb = el('a', 'h2-mthumb'); tb.href = '#f-mindset'; tb.onclick = () => { mindSel = ds; }; tb.setAttribute('aria-label', 'Open the page for ' + fmtDY(ds)); c.append(tb); mpThumb(ds, tb, 5); }
    else c.append(el('p', 'h2-hint', isT ? 'Start your morning by writing what you’re grateful for and what you’re manifesting.' : 'Nothing written for this day.'));
    const bt = el('div', 'h2-btns'); const wr = el('a', 'h2-btn pri'); wr.href = '#f-mindset'; wr.onclick = () => { mindSel = ds; }; wr.innerHTML = hsvg('pen', 2) + '<span>' + (wr0 ? 'Continue Writing' : (isT ? 'Write Today’s Page' : 'Write This Page')) + '</span>'; bt.append(wr); c.append(bt); }
@@ -7278,7 +7285,7 @@ function route() {
  if (/^f-(pinned|archive|trash)$/.test(h)) { const f = h.slice(2); curFolder = f; openMetaView(f); setPane(matchMedia('(max-width:760px)').matches ? 'list' : 'ed'); return; }
  if (h === 'f-progress') { location.replace('#f-morning'); return; }
  if (h === 'f-calendar') { location.replace('#f-habits'); return; }
- if (h === 'f-mindset') { curFolder = 'mindset'; openMindset(); setPane('ed'); applyCollapse(); return; }
+ if (h === 'f-mindset') { if (curFolder !== 'mindset') { Prefs.noList = true; savePrefs(); } curFolder = 'mindset'; openMindset(); setPane('ed'); applyCollapse(); return; }
  if (h === 'f-home') { curFolder = 'home'; openHome(); setPane('ed'); applyCollapse(); return; }
  if (h === 'f-goalhub') { location.replace('#f-goalboard'); return; }
  if (h === 'f-goalboard') { curFolder = 'goalboard'; openBoard(); setPane('ed'); applyCollapse(); return; }
