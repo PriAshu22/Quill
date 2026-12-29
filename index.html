@@ -2620,6 +2620,10 @@ input[type=checkbox]{accent-color:var(--ok)}
 .kbdr.kbev.r-good .kbevt2{background:linear-gradient(160deg,#2fb35a,#12a594)}.kbdr.kbev.r-bad .kbevt2{background:linear-gradient(160deg,#e5484d,#d6409f)}.kbdr.kbev.r-ok .kbevt2{background:linear-gradient(160deg,#e0a43a,#ff8a3d)}
 .kbdr.kbev .kbdx{font-weight:700}
 .kbdr.kbev .kbck{order:5;margin-left:2px}
+
+#panelBtn[hidden]{display:none!important}
+.fn-pre{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px}.fn-pre>span{font-size:13px;font-weight:700}.fn-prer{display:flex;gap:6px}.fn-prer .fn-ws{width:40px;height:40px;border-radius:12px;background:rgba(127,127,127,.08)}.fn-prer .fn-ws.on{box-shadow:inset 0 0 0 2px var(--gg,#c9a24a);background:rgba(201,162,74,.12)}
+.mp-pps.small{background-image:repeating-linear-gradient(transparent 0 7px,rgba(150,120,60,.5) 7px 8px)}
 </style>
 <div id="scrim" hidden></div>
 <div id="toast" role="status"></div>
@@ -2738,16 +2742,17 @@ const NAV = [
  {g:'Daily', k:'today', t:'Today', i:'sun', v:[['morning', 'Today']]},
  {g:'Daily', k:'journal', t:'Journal', i:'folder', v:[['daily', 'Pages']]},
  {g:'Daily', k:'planner', t:'Planner', i:'calev', v:[['events', 'Events'], ['timetable', 'Daily Routine']]},
+ {g:'Daily', k:'goals', t:'Goals & To-dos', i:'target', v:[['goalboard', 'Goals & To-dos']]},
  {g:'Daily', k:'mindset', t:'Manifestation & Gratitude', i:'spark', v:[['mindset', 'Manifestation & Gratitude']]},
  {g:'Daily', k:'habits', t:'Habit Tracker', i:'habit', v:[['habits', 'Habit Tracker']]},
  {g:'Daily', k:'dump', t:'Brain Dump', i:'bulb', v:[['dump', 'Brain Dump']]},
- {g:'Daily', k:'goals', t:'Goals & To-dos', i:'target', v:[['goalboard', 'Goals & To-dos']]},
  {g:'Life', k:'lists', t:'Trackers', i:'trackers', exp:1, v:[['tasks', 'Tasks'], ['events', 'Events'], ['money', 'Finances'], ['movies', 'Movies'], ['shopping', 'Shopping'], ['travel', 'Travel'], ['skills', 'Skills & Courses'], ['books', 'Books']]},
  {g:'Library', k:'archive', t:'Archive', i:'archive', v:[['archive', 'Archive']]},
  {g:'Library', k:'trash', t:'Trash', i:'trash', v:[['trash', 'Trash']]}
 ];
 const isHidden = k => !!(S && S.hidden && S.hidden.includes(k));
-function navList() { const o = S.navOrder || [], ix = k => { const i = o.indexOf(k); return i < 0 ? (k === 'morning' ? -1 : 999 + NAV.findIndex(n => n.k === k)) : i; }, groups = []; NAV.forEach(n => { if (!groups.includes(n.g)) groups.push(n.g); }); return groups.flatMap(g => NAV.filter(n => n.g === g).sort((a, b) => ix(a.k) - ix(b.k))); }
+function navMig() { if (S.navMig2) return; S.navMig2 = 1; const want = ['home', 'goals', 'mindset', 'habits', 'dump'], o = S.navOrder; if (Array.isArray(o) && o.length) { const pos = want.map(k => o.indexOf(k)).filter(x => x >= 0).sort((a, b) => a - b); const present = want.filter(k => o.includes(k)); if (pos.length === present.length) present.forEach((k, n) => { o[pos[n]] = k; }); } try { saveSettings(); } catch (e) {} }
+function navList() { navMig(); const o = S.navOrder || [], ix = k => { const i = o.indexOf(k); return i < 0 ? (k === 'morning' ? -1 : 999 + NAV.findIndex(n => n.k === k)) : i; }, groups = []; NAV.forEach(n => { if (!groups.includes(n.g)) groups.push(n.g); }); return groups.flatMap(g => NAV.filter(n => n.g === g).sort((a, b) => ix(a.k) - ix(b.k))); }
 function subList(n) { const o = S.subOrder || [], ix = k => { const i = o.indexOf(k); return i < 0 ? 999 + n.v.findIndex(v => v[0] === k) : i; }; return n.v.slice().sort((a, b) => ix(a[0]) - ix(b[0])); }
 function moveSection(k, dir) {
  const tr = NAV.find(n => n.exp), isSub = tr && tr.v.some(v => v[0] === k);
@@ -4643,7 +4648,7 @@ async function mindStreak() { const t = new Date(); let n = 0, best = 0, run = 0
  return {n, best}; }
 /* ---------- Manifestation & Gratitude: one handwritten page per day, Freenotes-style tools ---------- */
 const MP = {W:1000, GAP:64, TOP:84, LM:52};
-const mpGap = bg => bg === 'narrow' ? 44 : bg === 'small' ? 32 : 64;
+const mpGap = bg => bg === 'narrow' ? 44 : bg === 'small' ? 38 : 64;
 const FN_COLS = ['#000000','#1c1c1e','#3a3a3c','#636366','#8e8e93','#c7c7cc','#e5e5ea','#ffffff','#5c0f1a','#a3122a','#e5484d','#ff6b6b','#ffa3a3','#7a2e0b','#c2410c','#ff8a3d','#ffb27a','#7a5a00','#b8860b','#e0a43a','#f5c542','#ffe066','#c9a24a','#a1673b','#0b4d2c','#1f7a3e','#2fb35a','#7ed38f','#0b6e4f','#12a594','#5ad1c0','#0b3d66','#1e6fd9','#30a2ff','#8fd3ff','#1e2a6e','#3e63dd','#8ea2ff','#3b1f6e','#6e56cf','#b39dff','#6b0f4a','#d6409f','#ff8cc6','#4a3428','#8b6b4a'];
 const FN_HLC = ['#ffe066','#ffd166','#9be89b','#7ee0c3','#8fd3ff','#b8c4ff','#ffb3d1','#ffc58f','#c9b6ff','#e5e5ea','#ff9f9f','#d4f37a'];
 const FN_PENS = [['fountain','Fountain Pen','Pressure-sensitive nib'],['ball','Ballpoint','Even, consistent line'],['brush','Brush Pen','Thin to bold strokes'],['gel','Gel Pen','Smooth, rich ink'],['callig','Calligraphy','Angled chisel nib']];
@@ -4676,7 +4681,7 @@ const FN_IC = {
 };
 function fnPrefs() {
  const f = Prefs.fn = Prefs.fn || {}; if (!['pen', 'pencil', 'hl', 'er', 'lasso', 'text', 'shape', 'icon', 'note'].includes(f.tool)) f.tool = 'pen';
- f.pen = Object.assign({k:'fountain', cols:['#1c1c1e', '#3e63dd', '#e5484d'], ci:0, ws:[2.2, 3.4, 5.5], wi:1, op:1, pr:true, sm:.35, shape:true}, f.pen || {}); if (!FN_PNAME[f.pen.k]) f.pen.k = 'fountain';
+ f.pen = Object.assign({k:'fountain', cols:['#1c1c1e', '#3e63dd', '#e5484d'], ci:0, ws:[1.8, 3, 5], wi:0, op:1, pr:true, sm:.35, shape:true}, f.pen || {}); if (!FN_PNAME[f.pen.k]) f.pen.k = 'fountain';
  f.pencil = Object.assign({k:'hb', cols:['#3a3a3c', '#a1673b', '#3e63dd'], ci:0, ws:[2.4, 3.6, 5.5], wi:1, op:1, pr:true, sm:.3, shape:true}, f.pencil || {});
  f.hl = Object.assign({cols:['#ffe066', '#9be89b', '#8fd3ff'], ci:0, ws:[16, 26, 38], wi:1, op:.45, straight:true}, f.hl || {});
  f.text = Object.assign({cols:['#1c1c1e', '#3e63dd', '#c9a24a'], ci:0, ws:[28, 36, 46], wi:1, bold:false}, f.text || {});
@@ -4684,7 +4689,8 @@ function fnPrefs() {
  f.icon = Object.assign({k:'star', cols:['#e0a43a', '#e5484d', '#3e63dd', '#2fb35a', '#d6409f'], ci:0, ws:[40, 64, 96], wi:1}, f.icon || {});
  f.note = Object.assign({cols:FN_NOTEC.slice(0, 5), ci:0, ws:[180, 240, 320], wi:1}, f.note || {});
  [f.pen, f.pencil, f.hl, f.text].forEach((T, ti) => { const extra = [['#2fb35a', '#c9a24a'], ['#2fb35a', '#d6409f'], ['#ffb3d1', '#c9b6ff'], ['#e5484d', '#2fb35a']][ti]; if (T.cols.length < 5) T.cols = T.cols.concat(extra).slice(0, 5); });
- if (f.tool === 'pencil') { f.tool = 'pen'; f.pen.k = f.pencil.k || 'hb'; } f.use = f.use || {};
+ if (f.tool === 'pencil') { f.tool = 'pen'; f.pen.k = f.pencil.k || 'hb'; }
+ if (!f.wiV) { f.wiV = 1; f.pen.wi = 0; f.pen.ws[0] = Math.min(f.pen.ws[0], 1.8); f.pencil.wi = 0; f.shape.wi = 0; f.hl.wi = 0; } f.use = f.use || {};
  f.er = Object.assign({mode:'stroke', sz:18, hlOnly:false, back:false}, f.er || {}); f.lasso = Object.assign({mode:'free'}, f.lasso || {}); return f;
 }
 const fnMM = w => (w * 0.18).toFixed(2) + ' mm';
@@ -4731,7 +4737,7 @@ function fnGrain(g, col, kind) { const k = col + (kind || ''); if (FN_GRAIN[k]) 
 /* draw one stroke; sc converts page units to canvas pixels */
 function fnDraw(g, st, sc, dark) {
  const P = st.p; if (!P || !P.length) return; g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
- let col = st.c || '#1c1c1e'; if (st.t !== 'hl' && dark && lum(col) < 0.3) col = '#f2efe8'; if (st.t !== 'hl' && !dark && lum(col) > 0.93) col = '#d9d4c7';
+ let col = st.c || '#1c1c1e'; { const nn = /^#[0-9a-f]{6}$/i.test(col) ? parseInt(col.slice(1), 16) : 0, ch = [nn >> 16 & 255, nn >> 8 & 255, nn & 255], grey = Math.max(...ch) - Math.min(...ch) < 24; if (grey && st.t !== 'hl' && st.t !== 'note') { if (dark && lum(col) < 0.25) col = '#f2efe8'; else if (!dark && lum(col) > 0.93) col = '#9a968c'; } }
  const op = st.o == null ? 1 : st.o;
  if (st.t === 'note') { if (st.hide) { g.restore(); return; } const x = st.p[0][0] * sc, y = st.p[0][1] * sc, w = st.w * sc; g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 10 * sc; g.shadowOffsetY = 4 * sc; g.fillStyle = st.c || '#ffe58a'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w, y + w * .86); g.lineTo(x + w * .86, y + w); g.lineTo(x, y + w); g.closePath(); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = 'rgba(0,0,0,.1)'; g.beginPath(); g.moveTo(x + w, y + w * .86); g.lineTo(x + w * .86, y + w * .86); g.lineTo(x + w * .86, y + w); g.closePath(); g.fill();
   const fs = Math.max(8, Math.min(26, st.w * .11)) * sc, pad = st.w * .08 * sc; g.fillStyle = '#2b2620'; g.font = '500 ' + fs + 'px ' + FN_FONTS.hand; g.textBaseline = 'top'; let yy = y + pad; const maxW = w - pad * 2; String(st.s || '').split('\n').forEach(par => { let line = ''; par.split(' ').forEach(wd => { const t2 = line ? line + ' ' + wd : wd; if (g.measureText(t2).width > maxW && line) { if (yy < y + w - fs - pad / 2) g.fillText(line, x + pad, yy); yy += fs * 1.25; line = wd; } else line = t2; }); if (yy < y + w - fs - pad / 2) g.fillText(line, x + pad, yy); yy += fs * 1.25; }); g.restore(); return; }
@@ -4834,7 +4840,7 @@ async function openHw(MODE) {
   [['lined', 'Lined'], ['narrow', 'Narrow Lined'], ['small', 'Small Lined'], ['grid', 'Grid'], ['dots', 'Dot Grid'], ['blank', 'Blank']].forEach(([k, l]) => { const b = el('button', 'mp-pp' + (BG === k ? ' on' : '')); b.type = 'button'; const sw2 = el('span', 'mp-pps ' + k); b.append(sw2, el('b', '', l)); b.onclick = () => { BG = k; MP.GAP = mpGap(BG); dirty = true; flush(); layout(); drawBg(); drawPP(); }; gr.append(b); }); ppP.append(gr);
   const po = el('label', 'fn-sw'); const ck = el('input'); ck.type = 'checkbox'; ck.checked = (F.paper || 'lined') === BG; ck.onchange = () => { F.paper = ck.checked ? BG : 'lined'; savePrefs(); }; po.append(el('span', '', 'Use for New Pages'), ck, el('i')); ppP.append(po); };
  ppB.onclick = () => { ppP.hidden = !ppP.hidden; ppB.classList.toggle('on', !ppP.hidden); if (!ppP.hidden) drawPP(); calP.hidden = true; cb.classList.remove('on'); };
- if (YRM) { hd.classList.add('yr'); const yc = el('div', 'mp-yr'); const yb = el('b', '', ds); yc.append(pv, yb, nx); ttl.replaceChildren(el('small', '', 'Brain Dump'), yc); nav.append(tb, ppB); } else nav.append(tb, pv, nx, cb, ppB, pgB); pv.setAttribute('aria-label', YRM ? 'Previous year' : 'Previous day'); nx.setAttribute('aria-label', YRM ? 'Next year' : 'Next day'); hd.append(ttl, nav); W.append(hd);
+ if (YRM) { hd.classList.add('yr'); const yc = el('div', 'mp-yr'); const yb = el('b', '', ds); yc.append(pv, yb, nx); ttl.replaceChildren(el('small', '', 'Brain Dump'), yc); nav.append(tb, ppB); } else nav.append(tb, pv, nx, cb, ppB); pv.setAttribute('aria-label', YRM ? 'Previous year' : 'Previous day'); nx.setAttribute('aria-label', YRM ? 'Next year' : 'Next day'); hd.append(ttl, nav); W.append(hd);
  /* calendar popover (hidden until the button is tapped) */
  const calP = el('div', 'mp-cal'); calP.hidden = true; W.append(calP, ppP); let calM = ds.slice(0, 7);
  const drawCal = async () => { calP.replaceChildren(); const [y, m] = calM.split('-').map(Number), days = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
@@ -4872,6 +4878,7 @@ async function openHw(MODE) {
   const rf = () => prevStroke(pvw, {t:kind === 'pencil' || fnIsPencil(T.k) ? 'pencil' : 'pen', k:T.k, c:T.cols[T.ci], w:T.ws[T.wi], o:T.op, pr:T.pr});
   p.append(el('div', 'fn-ph', 'Pens & Pencils')); const gl = el('div', 'fn-types');
   types.forEach(([k, l, s]) => { const b = el('button', 'fn-ty' + (T.k === k ? ' on' : '')); b.type = 'button'; const ic = el('span', 'fn-tyi'); ic.innerHTML = FN_IC[fnIsPencil(k) ? 'pencil' : k]; b.append(ic, el('b', '', l), el('small', '', s)); b.onclick = () => { T.k = k; savePrefs(); gl.querySelectorAll('.fn-ty').forEach(x => x.classList.toggle('on', x === b)); paintBar(); rf(); }; gl.append(b); }); p.append(gl);
+  p.append(presetRow(T, () => rf()));
   p.append(slider('Thickness', kind === 'pencil' ? 1 : .8, 14, .1, T.ws[T.wi], fnMM, (v, fin) => { T.ws[T.wi] = v; rf(); paintBar(); if (fin) savePrefs(); }));
   p.append(slider('Opacity', 20, 100, 1, Math.round(T.op * 100), v => v + '%', (v, fin) => { T.op = v / 100; rf(); if (fin) savePrefs(); }));
   p.append(slider('Smoothing', 0, 100, 1, Math.round(T.sm * 100), v => v + '%', (v, fin) => { T.sm = v / 100; if (fin) savePrefs(); }));
@@ -4880,9 +4887,11 @@ async function openHw(MODE) {
   p.append(...sw('Auto-Collapse Toolbar', F.autoMin !== false, v => { F.autoMin = v; savePrefs(); }, 'The toolbar shrinks while you write; tap it to open it again. Drag the dots to move it.'));
   p.append(...sw('Apple Pencil Only', Prefs.pencilOnly, v => { Prefs.pencilOnly = v; Prefs.pencilSeen = true; savePrefs(); setTouch(); }, 'When on, your finger scrolls and moves the ruler; only Apple Pencil writes.'));
   setTimeout(rf, 0); };
+ const presetRow = (T, rf, isBox) => { const w = el('div', 'fn-pre'); w.append(el('span', '', isBox ? 'Sizes' : 'Width Presets')); const row = el('div', 'fn-prer'); T.ws.forEach((v, i) => { const b = el('button', 'fn-ws' + (T.wi === i ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-label', (isBox ? 'Size ' : 'Width ') + (i + 1)); const d = el('i'); const z = isBox ? 8 + i * 5 : Math.min(18, 3 + v * 1.4); d.style.width = d.style.height = z + 'px'; d.style.background = inkC(T.cols[T.ci]); if (T === F.hl || T === F.note) d.style.borderRadius = '3px'; b.append(d); b.onclick = () => { T.wi = i; savePrefs(); row.querySelectorAll('.fn-ws').forEach(x => x.classList.toggle('on', x === b)); const sl = w.parentNode && w.parentNode.querySelector('.fn-sl input'); if (sl) { sl.value = T.ws[T.wi]; sl.dispatchEvent(new Event('input')); } if (rf) rf(); paintBar(); if (tx && T === F.text) { tx.touched = true; tx.restyle(); } }; row.append(b); }); w.append(row); return w; };
  const POPS = {
   pen:penLike(F.pen, FN_PENS.concat(FN_PENCILS), 'pen'), pencil:penLike(F.pencil, FN_PENCILS, 'pencil'),
   hl:p => { const pvw = el('canvas', 'fn-prev big'); p.append(pvw); const rf = () => prevStroke(pvw, {t:'hl', c:F.hl.cols[F.hl.ci], w:F.hl.ws[F.hl.wi], o:F.hl.op}); p.append(el('div', 'fn-ph', 'Highlighter'));
+   p.append(presetRow(F.hl, () => rf()));
    p.append(slider('Thickness', 8, 56, 1, F.hl.ws[F.hl.wi], fnMM, (v, fin) => { F.hl.ws[F.hl.wi] = v; rf(); paintBar(); if (fin) savePrefs(); }));
    p.append(slider('Opacity', 15, 80, 1, Math.round(F.hl.op * 100), v => v + '%', (v, fin) => { F.hl.op = v / 100; rf(); if (fin) savePrefs(); }));
    p.append(...sw('Straight Line', F.hl.straight, v => { F.hl.straight = v; savePrefs(); }, 'Keeps highlights perfectly level. Highlights always sit behind your writing.')); setTimeout(rf, 0); },
@@ -4891,11 +4900,12 @@ async function openHw(MODE) {
    p.append(...sw('Erase Highlighter Only', F.er.hlOnly, v => { F.er.hlOnly = v; savePrefs(); }));
    p.append(...sw('Switch Back After Erasing', F.er.back, v => { F.er.back = v; savePrefs(); }, 'Returns to your pen as soon as you lift the eraser.'));
    const cl = el('button', 'fn-clear', 'Clear Page'); cl.type = 'button'; cl.onclick = async () => { closePop(); if (!S.length) return; if (!(await dialog('Clear this page?', 'Everything written on ' + fmtDY(ds) + ' will be removed. You can undo this.', [{t:'Cancel', v:0}, {t:'Clear Page', v:1, cls:'dng'}]))) return; snap(); S = []; changed(); }; p.append(cl); },
-  text:p => { p.append(el('div', 'fn-ph', 'Text')); p.append(slider('Size', 18, 64, 1, F.text.ws[F.text.wi], v => Math.round(v * .5) + ' pt', (v, fin) => { F.text.ws[F.text.wi] = v; paintBar(); if (tx) tx.restyle(); if (fin) savePrefs(); })); p.append(...sw('Bold', F.text.bold, v => { F.text.bold = v; savePrefs(); if (tx) tx.restyle(); }, 'Tap anywhere on a line to type. Tap typed text with this tool to edit it.')); },
+  text:p => { p.append(el('div', 'fn-ph', 'Text'), presetRow(F.text, null, true)); p.append(slider('Size', 18, 64, 1, F.text.ws[F.text.wi], v => Math.round(v * .5) + ' pt', (v, fin) => { F.text.ws[F.text.wi] = v; paintBar(); if (tx) tx.restyle(); if (fin) savePrefs(); })); p.append(...sw('Bold', F.text.bold, v => { F.text.bold = v; savePrefs(); if (tx) tx.restyle(); }, 'Tap anywhere on a line to type. Tap typed text with this tool to edit it.')); },
   shape:p => { p.append(el('div', 'fn-ph', 'Shape')); const g = el('div', 'fn-shg'); FN_SHAPES.forEach(([k, l]) => { const b = el('button', 'fn-shb' + (F.shape.k === k ? ' on' : '')); b.type = 'button'; b.title = l; b.setAttribute('aria-label', l); const cvs = el('canvas'); b.append(cvs, el('small', '', l)); b.onclick = () => { F.shape.k = k; savePrefs(); g.querySelectorAll('.fn-shb').forEach(x => x.classList.toggle('on', x === b)); paintBar(); }; g.append(b); setTimeout(() => { const d = Math.min(2, devicePixelRatio || 1); cvs.width = 44 * d; cvs.height = 32 * d; const gg = cvs.getContext('2d'); gg.scale(d, d); fnDraw(gg, {t:'pen', k:'ball', poly:1, c:isDark() ? '#eee' : '#222', w:1.6, p:fnShapePts(k, [6, 4], [38, 28])}, 1, false); }, 0); }); p.append(g);
+   p.append(presetRow(F.shape, null), slider('Line Width', .8, 14, .1, F.shape.ws[F.shape.wi], fnMM, (v, fin) => { F.shape.ws[F.shape.wi] = v; if (fin) savePrefs(); }));
    p.append(el('div', 'fn-ph', 'Fill')); const sg = el('div', 'fn-seg wide'); [['none', 'None'], ['light', 'Light'], ['solid', 'Solid']].forEach(([k, l]) => { const b = el('button', F.shape.fill === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { F.shape.fill = k; savePrefs(); sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }; sg.append(b); }); p.append(sg, el('p', 'fn-pn', 'Drag on the page to draw the shape.')); },
-  icon:p => { p.append(el('div', 'fn-ph', 'Icons & Stickers')); const g = el('div', 'fn-icg'); Object.keys(FN_STK).forEach(k => { const b = el('button', 'fn-icb' + (F.icon.k === k ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-label', k + ' icon'); b.title = k; b.innerHTML = '<svg viewBox="0 0 24 24"><path fill="' + inkC(F.icon.cols[F.icon.ci]) + '" fill-rule="' + (FN_STK[k][1] ? 'evenodd' : 'nonzero') + '" d="' + FN_STK[k][0] + '"/></svg>'; b.onclick = () => { F.icon.k = k; savePrefs(); paintBar(); closePop(); }; g.append(b); }); p.append(g, el('p', 'fn-pn', 'Pick an icon, then tap the page to place it.')); },
-  note:p => { p.append(el('div', 'fn-ph', 'Sticky Note'), el('p', 'fn-pn', 'Tap the page to add a sticky note and type on it. Tap a note with this tool to edit it; use Lasso to move it.')); },
+  icon:p => { p.append(el('div', 'fn-ph', 'Icons & Stickers')); const g = el('div', 'fn-icg'); Object.keys(FN_STK).forEach(k => { const b = el('button', 'fn-icb' + (F.icon.k === k ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-label', k + ' icon'); b.title = k; b.innerHTML = '<svg viewBox="0 0 24 24"><path fill="' + inkC(F.icon.cols[F.icon.ci]) + '" fill-rule="' + (FN_STK[k][1] ? 'evenodd' : 'nonzero') + '" d="' + FN_STK[k][0] + '"/></svg>'; b.onclick = () => { F.icon.k = k; savePrefs(); paintBar(); closePop(); }; g.append(b); }); p.append(g, presetRow(F.icon, null, true), el('p', 'fn-pn', 'Pick an icon, then tap the page to place it. Select it to resize.')); },
+  note:p => { p.append(el('div', 'fn-ph', 'Sticky Note'), presetRow(F.note, null, true), el('p', 'fn-pn', 'Tap the page to add a sticky note and type on it. Tap a note with this tool to edit it; use Lasso to move it.')); },
   lasso:p => { p.append(el('div', 'fn-ph', 'Lasso')); const sg = el('div', 'fn-seg wide'); [['free', 'Freeform'], ['rect', 'Rectangle']].forEach(([k, l]) => { const b = el('button', F.lasso.mode === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { F.lasso.mode = k; savePrefs(); sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); paintBar(); }; sg.append(b); }); p.append(sg, el('p', 'fn-pn', 'Select writing, then drag it to move, or use Duplicate, Recolour or Delete.')); }
  };
  const colPop = (T, i) => p => { const isH = T === F.hl; p.append(el('div', 'fn-ph', 'Colour')); const g = el('div', 'fn-cg'); (isH ? FN_HLC : T === F.note ? FN_NOTEC.concat(['#fff6c7', '#ffe0e9', '#e3f2ff', '#e6f7e4', '#ffffff', '#f0f0f0']) : FN_COLS).forEach(c => { const b = el('button', 'fn-c' + (T.cols[i] === c ? ' on' : '')); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'Colour ' + c); b.onclick = () => { if (tx) tx.touched = true; T.cols[i] = c; T.ci = i; F.recent = [c, ...(F.recent || []).filter(x => x !== c)].slice(0, 8); savePrefs(); paintBar(); closePop(); if (tx) tx.restyle(); }; g.append(b); });
@@ -4910,10 +4920,9 @@ async function openHw(MODE) {
   ctx.replaceChildren(); ctx.hidden = false; hist.hidden = false; fl.querySelectorAll('.fn-sep').forEach(x => x.hidden = MIN);
   if (['pen', 'pencil', 'hl', 'text', 'shape', 'icon', 'note'].includes(F.tool)) { const T = curT(); if (F.tool === 'shape' || F.tool === 'icon') { const sb = el('button', 'fn-ws fn-kind'); sb.type = 'button'; sb.setAttribute('aria-label', F.tool === 'shape' ? 'Choose shape' : 'Choose icon'); if (F.tool === 'icon') sb.innerHTML = '<svg viewBox="0 0 24 24"><path fill="' + inkC(T.cols[T.ci]) + '" fill-rule="' + (FN_STK[T.k] && FN_STK[T.k][1] ? 'evenodd' : 'nonzero') + '" d="' + (FN_STK[T.k] || FN_STK.star)[0] + '"/></svg>'; else { const cv2 = el('canvas'); sb.append(cv2); setTimeout(() => { const d = Math.min(2, devicePixelRatio || 1); cv2.width = 26 * d; cv2.height = 26 * d; const gg = cv2.getContext('2d'); gg.scale(d, d); fnDraw(gg, {t:'pen', poly:1, c:inkC(T.cols[T.ci]), w:1.8, p:fnShapePts(T.k, [3, 4], [23, 22])}, 1, false); }, 0); } sb.onclick = () => openPop(F.tool, POPS[F.tool], sb); ctx.append(sb, el('i', 'fn-sep2')); }
    { const b = el('button', 'fn-cs fn-cur'); b.type = 'button'; b.setAttribute('aria-label', 'Colour, tap to choose any colour'); b.title = 'Colour'; const d2 = el('i'); d2.style.background = T.cols[T.ci]; b.append(d2); b.onclick = () => openPop('pal', colPop(T, T.ci), b); ctx.append(b); }
-   ctx.append(el('i', 'fn-sep2'));
-   T.ws.forEach((w, i) => { const b = el('button', 'fn-ws' + (T.wi === i ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-label', 'Thickness ' + fnMM(w) + (T.wi === i ? ', tap to change' : '')); const d2 = el(F.tool === 'text' ? 'span' : 'i', F.tool === 'text' ? 'fn-tz' : ''); if (F.tool === 'text') { d2.textContent = 'A'; d2.style.fontSize = Math.round(10 + i * 4) + 'px'; d2.style.color = inkC(T.cols[T.ci]); b.append(d2); b.onclick = () => { if (T.wi === i) { openPop('text', POPS.text, b); return; } T.wi = i; savePrefs(); paintBar(); closePop(); if (tx) tx.restyle(); }; ctx.append(b); return; } const z = F.tool === 'hl' ? Math.min(18, 4 + w / 3.2) : F.tool === 'icon' ? 8 + i * 5 : F.tool === 'note' ? 9 + i * 4 : Math.min(16, 3 + w * 1.5); if (F.tool === 'note') d2.style.borderRadius = '3px'; d2.style.width = d2.style.height = z + 'px'; d2.style.background = inkC(T.cols[T.ci]); if (F.tool === 'hl') { d2.style.borderRadius = '3px'; d2.style.opacity = '.7'; } b.append(d2); b.onclick = () => { if (T.wi === i) { openPop('w' + i, wPop(T, i), b); return; } T.wi = i; savePrefs(); paintBar(); closePop(); }; ctx.append(b); }); }
-  else if (F.tool === 'er') ctx.append(el('span', 'fn-hint', (F.er.mode === 'stroke' ? 'Whole Stroke' : 'Partial') + ' · tap eraser for options'));
-  else { ctx.append(el('span', 'fn-hint', (F.lasso.mode === 'rect' ? 'Drag a box around' : 'Circle or tap') + ' writing to cut, copy or move it')); if (MP.clip && MP.clip.length) { const pb2 = el('button', 'fn-paste', 'Paste'); pb2.type = 'button'; pb2.onclick = () => MP.paste && MP.paste(); ctx.append(pb2); } }
+ }
+  else if (F.tool === 'er') {}
+  else {  if (MP.clip && MP.clip.length) { const pb2 = el('button', 'fn-paste', 'Paste'); pb2.type = 'button'; pb2.onclick = () => MP.paste && MP.paste(); ctx.append(pb2); } }
   if (MIN) { ctx.querySelectorAll('.fn-ws,.fn-sep2,.fn-kind,.fn-hint,.fn-seg').forEach(x => x.remove()); } ub.disabled = !UND.length; rb.disabled = !RED.length; };
  const ub = el('button', 'fn-t'); ub.innerHTML = FN_IC.undo; ub.setAttribute('aria-label', 'Undo'); ub.title = 'Undo'; const rb = el('button', 'fn-t'); rb.innerHTML = FN_IC.redo; rb.setAttribute('aria-label', 'Redo'); rb.title = 'Redo'; hist.append(ub, rb);
  /* paper */
@@ -7190,11 +7199,11 @@ function openSettings() {
  if (HW) { const tg = el('label', 'tg'); tg.append(el('span', '', 'Make Handwriting Searchable')); const c = el('input'); c.type = 'checkbox'; c.checked = !Prefs.noHw; c.onchange = () => { Prefs.noHw = !c.checked; savePrefs(); }; tg.append(c); sr.append(tg); }
  const rm = el('div', 'sec'); if (window.AndroidBridge) { rm.innerHTML = '<h3>Reminders</h3><p>Event reminders arrive as phone notifications, even when Quill is closed. If they don’t appear, allow notifications for Quill in your phone’s Settings.</p>'; } else rm.innerHTML = '<h3>Reminders</h3><p>Event reminders pop up with a gentle chime whenever Quill is open. For reminders when it’s closed, tap the calendar button on an event to add it, with its reminder, to your iPhone or iPad Calendar.</p>'; const rmb = el('button', 'btn', 'Allow Notifications'); rmb.onclick = askNotify; if (!window.AndroidBridge) rm.append(rmb);
  const rs = el('div', 'sec'); rs.innerHTML = '<h3>Sections</h3><p>Rename sections, or hide the ones you don’t use for a calmer sidebar.</p>'; const rsb = el('button', 'btn', 'Manage Sections'); rsb.onclick = () => { $('#modal').hidden = true; setTimeout(renameAll, 50); }; rs.append(rsb);
- const bk = el('div', 'sec'); bk.innerHTML = Store.db ? '<h3>Backup</h3><p>Your pages are kept safely in the Claude account you are signed in with. For extra peace of mind, create a backup and save it to Google Drive.</p>' : '<h3>Backup</h3><p>Your pages live on this device. Create a backup from time to time and keep it in Google Drive or Files, ready to restore on a new or reset device.</p>';
- const bb = el('div', 'btns'); const b3 = el('button', 'btn pri', 'Back Up Now'); b3.onclick = backup;
+ const bk = el('div', 'sec'); bk.innerHTML = '<h3>Export & Import</h3><p>Export saves <b>everything</b> in Quill into one file: Manifestation and Brain Dump pages, goals and to-dos, events, habits, trackers, moods, reviews and your settings. Keep it in Files or Google Drive.</p><p>Import brings a file back. Choose <b>Add & Update</b> to merge it with what is here, or <b>Replace Everything</b> to make this device exactly match the file, for example on a new iPad.</p>';
+ const bb = el('div', 'btns'); const b3 = el('button', 'btn pri', 'Export All Data'); b3.onclick = backup;
  const fl = el('input'); fl.type = 'file'; fl.accept = '.json,application/json'; fl.hidden = true; fl.onchange = () => { if (fl.files[0]) { $('#modal').hidden = true; restore(fl.files[0]); } };
- const b4 = el('button', 'btn', 'Restore from Backup'); b4.onclick = () => fl.click(); bb.append(b3, b4, fl); bk.append(bb);
- bk.append(el('p', '', S.lastBackup ? 'Last backup: ' + new Date(S.lastBackup).toLocaleString() : 'No backup made yet.'));
+ const b4 = el('button', 'btn', 'Import Data'); b4.onclick = () => fl.click(); bb.append(b3, b4, fl); bk.append(bb);
+ bk.append(el('p', '', S.lastBackup ? 'Last export: ' + new Date(S.lastBackup).toLocaleString() : 'No export made yet.'));
  const wr = el('div', 'sec'); wr.innerHTML = '<h3>Writing</h3>';
  const tg = el('label', 'tg'); tg.append(el('span', '', 'Apple Pencil Only (Fingers Scroll)')); const c1 = el('input'); c1.type = 'checkbox'; c1.checked = !!Prefs.pencilOnly; c1.onchange = () => { tapShield(); Prefs.pencilOnly = c1.checked; Prefs.pencilSeen = true; savePrefs(); applyPencilMode(); }; tg.append(c1); wr.append(tg);
  const gsb = el('div', 'sec'); gsb.id = 'gsBox'; GSync.section(gsb);
@@ -7209,24 +7218,28 @@ async function backup() {
   flushAll(); toast('Preparing backup…');
   const all = await Store.all();
   if (all.settings) { all.settings = Object.assign({}, all.settings); delete all.settings.pinHash; delete all.settings.pinSalt; delete all.settings.pinLen; delete all.settings.lockType; delete all.settings.rec; }
-  const data = JSON.stringify({app:'daybook', v:3, exported:new Date().toISOString(), docs:all}), name = `Quill backup ${ymd(new Date())}.json`;
+  let pf = {}; try { pf = JSON.parse(localStorage.getItem('dbk:prefs2') || '{}'); } catch (e) {} delete pf.pinHash; delete pf.pinSalt;
+  const data = JSON.stringify({app:'daybook', v:4, exported:new Date().toISOString(), count:Object.keys(all).length, prefs:pf, docs:all}), name = `Quill backup ${ymd(new Date())}.json`;
   if (dl) await dl.save({filename:name, data});
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'})); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
-  S.lastBackup = Date.now(); saveSettings(); toast('Backup ready. Choose Google Drive to keep it safe in your Google account.', 4000);
+  S.lastBackup = Date.now(); saveSettings(); toast('Export ready: everything in Quill is in this one file. Save it to Files or Google Drive to keep it safe.', 4500);
  } catch (e) { if (!e || e.code !== 'declined') toast('The backup could not be saved' + (e && e.code ? ' (' + e.code + ')' : '')); }
 }
 async function restore(file) {
- let j; try { j = JSON.parse(await file.text()); } catch (e) { toast('That file is not an Quill backup.'); return; }
- if (!j || j.app !== 'daybook' || !j.docs) { toast('That file is not an Quill backup.'); return; }
- const ids = Object.keys(j.docs).filter(k => k !== 'settings' && k !== 'index');
- const ok = await dialog('Restore This Backup?', `It has ${ids.length} saved items from ${new Date(j.exported).toLocaleDateString()}. Items in the backup replace the same items here; everything else stays as it is.`, [{t:'Cancel', v:0}, {t:'Restore', v:1, cls:'pri'}]);
- if (!ok) return;
- if (pad) { pad.destroy(); pad = null; }
- let n = 0;
- for (const id of ids) { const v = Object.assign({}, j.docs[id]); delete v._id; delete v._u; await Store.set(id, v); n++; if (n % 10 === 0) toast(`Restoring ${n} of ${ids.length}…`); }
- Store.mem.clear(); HAB = null; for (const k in COLDATA) delete COLDATA[k]; { const gp = await Store.get('goalplan'); PLAN = gp ? {y:Object.assign({}, gp.y || {}), n:Object.assign({}, gp.n || {})} : {y:{}, n:{}}; } for (const k in habMonth) delete habMonth[k];
- const sd = await Store.get('search'); SEARCH = sd && sd.p ? Object.assign({}, sd.p) : {};
- await loadMeta(); await rebuildIndex(true); toast('Restored ' + n + ' items'); route();
+ let j; try { j = JSON.parse(await file.text()); } catch (e) { toast('That file is not a Quill backup.'); return; }
+ if (!j || j.app !== 'daybook' || !j.docs) { toast('That file is not a Quill backup.'); return; }
+ const ids = Object.keys(j.docs).filter(k => k !== 'index');
+ const mode = await dialog('Import This Backup?', `Exported ${(d => d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear())(new Date(j.exported))} with ${ids.length} saved items. Add & Update merges it with what is here. Replace Everything makes this device exactly match the backup.`, [{t:'Cancel', v:0}, {t:'Replace Everything', v:2, cls:'dng'}, {t:'Add & Update', v:1, cls:'pri'}]);
+ if (!mode) return;
+ if (mode === 2 && !(await dialog('Replace everything?', 'Everything currently in Quill on this device will be replaced by the backup. Your lock and password stay as they are. This cannot be undone, so export a backup first if you might need today’s data.', [{t:'Cancel', v:0}, {t:'Replace Everything', v:1, cls:'dng'}]))) return;
+ if (pad) { pad.destroy(); pad = null; } if (typeof MP !== 'undefined' && MP.flush) { try { await MP.flush(); } catch (e) {} MP.flush = null; }
+ toast('Importing…'); let n = 0;
+ if (mode === 2) { const cur = await Store.all(); for (const id of Object.keys(cur)) { if (id === 'settings' || j.docs[id]) continue; await Store.set(id, {}); } }
+ for (const id of ids) { const v = Object.assign({}, j.docs[id]); delete v._id; delete v._u;
+  if (id === 'settings') { ['pinHash', 'pinSalt', 'pinLen', 'lockType', 'rec'].forEach(k => { delete v[k]; if (S[k] != null) v[k] = S[k]; }); Object.assign(S, v); await Store.set('settings', S); }
+  else await Store.set(id, v); n++; if (n % 25 === 0) toast(`Importing ${n} of ${ids.length}…`); }
+ if (j.prefs && typeof j.prefs === 'object') { try { const keep = {pencilSeen:Prefs.pencilSeen, pencilOnly:Prefs.pencilOnly}; const np = Object.assign({}, j.prefs, keep); localStorage.setItem('dbk:prefs2', JSON.stringify(np)); } catch (e) {} }
+ toast('Imported ' + n + ' items. Reopening Quill…', 2500); setTimeout(() => location.reload(), 1200);
 }
 async function rebuildIndex(force) {
  const all = await Store.all(); const idx = force ? {} : Object.assign({}, INDEX);
@@ -7508,7 +7521,7 @@ const GSync = {
  ui() { const h = $('#gsBox'); if (h) this.section(h); },
  section(h) {
   h.innerHTML = '<h3>Google Drive Sync</h3>';
-  if (!this.native()) { h.append(el('p', '', 'Back up and sync between your iPad, iPhone and Android phone with your Google account. This works in the Quill app; here, use Back Up Now below.')); return h; }
+  if (!this.native()) { h.append(el('p', '', 'Back up and sync between your iPad, iPhone and Android phone with your Google account. This works in the Quill app; here, use Export All Data below.')); return h; }
   if (Prefs.gEmail) {
    const who = el('div', 'gs-who'); const av = el('span', 'gs-av', (Prefs.gEmail[0] || 'G').toUpperCase()); const tx = el('div'); tx.append(el('b', '', Prefs.gEmail)); const st = el('small', '', this.busy ? 'Syncing…' : this.line()); st.id = 'gsStat'; tx.append(st); who.append(av, tx); h.append(who);
    h.append(el('p', '', 'Your journal is saved to a private Quill folder in your Google Drive that only Quill can see. It syncs when you open or leave the app and shortly after you make changes. Your passcode stays on each device.'));
