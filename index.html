@@ -30,7 +30,12 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .ib:disabled{opacity:.3;cursor:default}
 .ib:not(:disabled):active{background:var(--fill)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mp-pgn{background:none;border:0;font:inherit;font-weight:800;color:inherit;cursor:pointer;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 6px;border-radius:8px}.mp-pgn:hover{background:var(--hov,rgba(127,127,127,.12))}
+.mp-bdp{width:min(340px,92vw)}.bdp-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.bdp-hd .fn-ph{margin:0}.bdp-new{border:0;background:var(--acc);color:#1b1407;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer}
+.bdp-list{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow:auto}.bdp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:1px solid transparent;background:none;color:inherit;border-radius:10px;padding:9px 10px;cursor:pointer;font:inherit}.bdp-row b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bdp-row small{opacity:.6;flex:none}.bdp-row:hover{background:rgba(127,127,127,.1)}.bdp-row.on{border-color:var(--acc);background:rgba(201,162,74,.12)}
+.bdp-ft{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(127,127,127,.2)}
 </style>
+<style>.mp-sb{position:fixed;width:26px;z-index:45;pointer-events:none}.mp-sb[hidden]{display:none}.mp-sbt{position:absolute;right:5px;width:8px;border-radius:8px;background:rgba(142,142,147,.55);pointer-events:auto;touch-action:none;transition:background .15s,width .15s}.mp-sbt::before{content:'';position:absolute;top:-4px;bottom:-4px;left:-14px;right:-6px}.mp-sbt.on{background:var(--acc,#c9a227);width:10px}.mp-paper,.th-prem .mp-paper,.th-dark .mp-paper,.pl .mp-paper,.th-light .mp-paper{background:#fff!important;border-color:rgba(60,60,67,.14)!important}@media (prefers-color-scheme:dark){:root .mp-paper{background:#fff!important}}.mp-paper .mp-ph{color:#8e8e93!important}.mp-pps.notes{background-color:#fff;background-image:repeating-linear-gradient(transparent 0 8px,rgba(60,60,67,.4) 8px 9px)}</style>
 </head>
 <body class="locked">
 <style>
@@ -2637,6 +2642,8 @@ input[type=checkbox]{accent-color:var(--ok)}
  <div id="lkFoot"></div>
 </div>
 
+
+
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -2714,7 +2721,7 @@ const FOLDERS = [
  {g:'Journal', k:'timetable', t:'Daily Routine', i:'clock'},
  {g:'Journal', k:'events', t:'Events', i:'calev', col:1},
  {g:'Journal', k:'calendar', t:'Mood Calendar', i:'cal'},
- {g:'Journal', k:'dump', t:'Brain Dump', i:'bulb', ty:'b'},
+ {g:'Journal', k:'dump', t:'Brainstorming', i:'bulb', ty:'b'},
  {g:'Journal', k:'progress', t:'Insights', i:'chart'},
  {g:'Daily', k:'home', t:'Home', i:'cal'},
  {g:'Daily', k:'mindset', t:'Manifestation & Gratitude', i:'spark', ty:'g'},
@@ -2745,7 +2752,7 @@ const NAV = [
  {g:'Daily', k:'goals', t:'Goals & To-dos', i:'target', v:[['goalboard', 'Goals & To-dos']]},
  {g:'Daily', k:'mindset', t:'Manifestation & Gratitude', i:'spark', v:[['mindset', 'Manifestation & Gratitude']]},
  {g:'Daily', k:'habits', t:'Habit Tracker', i:'habit', v:[['habits', 'Habit Tracker']]},
- {g:'Daily', k:'dump', t:'Brain Dump', i:'bulb', v:[['dump', 'Brain Dump']]},
+ {g:'Daily', k:'dump', t:'Brainstorming', i:'bulb', v:[['dump', 'Brainstorming']]},
  {g:'Life', k:'lists', t:'Trackers', i:'trackers', exp:1, v:[['tasks', 'Tasks'], ['events', 'Events'], ['money', 'Finances'], ['movies', 'Movies'], ['shopping', 'Shopping'], ['travel', 'Travel'], ['skills', 'Skills & Courses'], ['books', 'Books']]},
  {g:'Library', k:'archive', t:'Archive', i:'archive', v:[['archive', 'Archive']]},
  {g:'Library', k:'trash', t:'Trash', i:'trash', v:[['trash', 'Trash']]}
@@ -2834,7 +2841,7 @@ function baseTitle(key) {
  if (t === 'y') return v + ' Goals';
  if (t === 'v') return '5-Year Vision · ' + v + '–' + (+v + 4);
  if (t === 'w') return 'Strengths & Weaknesses ' + v;
- if (t === 'b') { const p = v.split('-'), d = pYmd(p.slice(0, 3).join('-')); return 'Brain Dump · ' + d.getDate() + ' ' + MON[d.getMonth()].slice(0, 3) + (+p[3] > 1 ? ' (' + (+p[3]) + ')' : ''); }
+ if (t === 'b') { const p = v.split('-'), d = pYmd(p.slice(0, 3).join('-')); return 'Brainstorming · ' + d.getDate() + ' ' + MON[d.getMonth()].slice(0, 3) + (+p[3] > 1 ? ' (' + (+p[3]) + ')' : ''); }
  if (t === 'q') { const [y, q] = v.split('-'); return 'Q' + q + ' ' + y + ' Goals'; }
  if (t === 'k') return 'Week ' + isoWeek(pYmd(v)) + ' Goals';
  if (t === 'p') return 'Custom Goals';
@@ -3087,7 +3094,7 @@ function tplIdOf(key) {
 }
 function secsOf(key) { const id = tplIdOf(key), t = id !== 'std' && tplById(id); return t && t.secs && t.secs.length ? t.secs : TPL[key[0]].secs; }
 function pinTpl(key) { if (!tplTypes.includes(key[0]) || (S.ptpl && S.ptpl[key])) return; const id = tplIdOf(key); if (id === 'std') return; S.ptpl = Object.assign({}, S.ptpl || {}, {[key]:id}); saveSettings(); }
-const TPL_NAME = key => { const t = tplById(tplIdOf(key)); return t && t.id !== 'std' ? t.n : key[0] === 'd' ? 'Classic Journal' : 'Brain Dump'; };
+const TPL_NAME = key => { const t = tplById(tplIdOf(key)); return t && t.id !== 'std' ? t.n : key[0] === 'd' ? 'Classic Journal' : 'Brainstorming'; };
 function drawKinds(c, key, o, h, th, strokes) {
  const secs = secsOf(key), mut = th === 'dark' ? '#77777c' : '#8e8e93', line = th === 'dark' ? '#3a3a3c' : th === 'grey' ? '#a8a9ad' : '#d1d1d6';
  secs.forEach((sx, i) => {
@@ -4648,7 +4655,7 @@ async function mindStreak() { const t = new Date(); let n = 0, best = 0, run = 0
  return {n, best}; }
 /* ---------- Manifestation & Gratitude: one handwritten page per day, Freenotes-style tools ---------- */
 const MP = {W:1000, GAP:64, TOP:84, LM:52};
-const mpGap = bg => bg === 'narrow' ? 44 : bg === 'small' ? 38 : 64;
+const mpGap = bg => bg === 'narrow' ? 44 : bg === 'small' ? 38 : bg === 'notes' ? 37 : 64;
 const FN_COLS = ['#000000','#1c1c1e','#3a3a3c','#636366','#8e8e93','#c7c7cc','#e5e5ea','#ffffff','#5c0f1a','#a3122a','#e5484d','#ff6b6b','#ffa3a3','#7a2e0b','#c2410c','#ff8a3d','#ffb27a','#7a5a00','#b8860b','#e0a43a','#f5c542','#ffe066','#c9a24a','#a1673b','#0b4d2c','#1f7a3e','#2fb35a','#7ed38f','#0b6e4f','#12a594','#5ad1c0','#0b3d66','#1e6fd9','#30a2ff','#8fd3ff','#1e2a6e','#3e63dd','#8ea2ff','#3b1f6e','#6e56cf','#b39dff','#6b0f4a','#d6409f','#ff8cc6','#4a3428','#8b6b4a'];
 const FN_HLC = ['#ffe066','#ffd166','#9be89b','#7ee0c3','#8fd3ff','#b8c4ff','#ffb3d1','#ffc58f','#c9b6ff','#e5e5ea','#ff9f9f','#d4f37a'];
 const FN_PENS = [['fountain','Fountain Pen','Pressure-sensitive nib'],['ball','Ballpoint','Even, consistent line'],['brush','Brush Pen','Thin to bold strokes'],['gel','Gel Pen','Smooth, rich ink'],['callig','Calligraphy','Angled chisel nib']];
@@ -4696,7 +4703,7 @@ function fnPrefs() {
 const fnMM = w => (w * 0.18).toFixed(2) + ' mm';
 let dumpSel = null;
 const HWC = {mind:{pre:'mp_', idx:'mp_idx', title:'Manifestation & Gratitude', hash:'f-mindset', folder:'mindset', get sel() { return mindSel; }, set sel(v) { mindSel = v; }},
- dump:{pre:'bd_', idx:'bd_idx', title:'Brain Dump', hash:'f-dump', folder:'dump', get sel() { return dumpSel; }, set sel(v) { dumpSel = v; }}};
+ dump:{pre:'bd_', idx:'bd_idx', title:'Brainstorming', hash:'f-dump', folder:'dump', get sel() { return dumpSel; }, set sel(v) { dumpSel = v; }}};
 const MPIDX = {};
 async function mpIdx(mode) { mode = mode || 'mind'; if (!MPIDX[mode]) { const v = await Store.get(HWC[mode].idx); MPIDX[mode] = Object.assign({}, v && v.d || {}); } return MPIDX[mode]; }
 async function mpLoad(ds) { const v = await Store.get('mp_' + ds); return (v && Array.isArray(v.s)) ? v.s : []; }
@@ -4814,21 +4821,41 @@ async function mpThumb(ds, host, lines) {
 }
 async function openMindset() { return openHw('mind'); }
 async function openDump() { return openHw('dump'); }
+/* Brainstorming: named pages (bd_<id>); bd_pages keeps names and order; year pages (bd_YYYY) from older versions stay listed */
+let BDM = null;
+async function bdMeta() { if (!BDM) { const v = await Store.get('bd_pages'); BDM = {list:(v && v.list || []).filter(x => x && x.id), nm:Object.assign({}, v && v.nm || {})}; } return BDM; }
+const bdSaveMeta = () => Store.set('bd_pages', {list:BDM.list, nm:BDM.nm});
+async function bdList() { const m = await bdMeta(), ix = await mpIdx('dump'), yr = String(new Date().getFullYear()), ys = Object.keys(ix).filter(k => /^\d{4}$/.test(k) && ix[k]);
+ if (!m.list.length && !ys.includes(yr)) ys.push(yr); ys.sort().reverse(); return m.list.map(p => ({id:p.id, n:p.n, at:p.at})).concat(ys.map(y => ({id:y, n:m.nm[y] || 'Brainstorming ' + y, yr:1}))); }
+async function bdName(id) { const L = await bdList(), p = L.find(x => x.id === id); return p ? p.n : /^\d{4}$/.test(id) ? 'Brainstorming ' + id : 'Untitled Page'; }
+async function bdAskName(title, cur, okT) { const w = el('div'), ip = el('input', 'fld'); ip.maxLength = 60; ip.value = cur || ''; ip.placeholder = 'e.g. Business Ideas'; ip.setAttribute('aria-label', 'Page name'); w.append(ip); setTimeout(() => { try { ip.focus(); ip.select(); } catch (e) {} }, 80); ip.onkeydown = e => { if (e.key === 'Enter') { const b = document.querySelector('.dlg .pri, dialog .pri'); if (b) b.click(); } }; const r = await dialog(title, w, [{t:'Cancel', v:0}, {t:okT || 'Save', v:1, cls:'pri'}]); const v = ip.value.trim().replace(/\s+/g, ' '); return r === 1 && v ? v.slice(0, 60) : null; }
+async function bdNew() { const n = await bdAskName('New Page', '', 'Create'); if (!n) return null; const m = await bdMeta(), id = 'p' + Date.now().toString(36); m.list.unshift({id, n, at:Date.now()}); await bdSaveMeta(); dumpSel = id; Prefs.bdLast = id; savePrefs(); return id; }
+async function bdRename(id) { const n = await bdAskName('Rename Page', await bdName(id)); if (!n) return false; const m = await bdMeta(), p = m.list.find(x => x.id === id); if (p) p.n = n; else m.nm[id] = n; await bdSaveMeta(); return true; }
+async function bdDelete(id) { const nm = await bdName(id); if (!await dialog('Delete “' + nm + '”?', 'Everything on this page will be removed. This cannot be undone.', [{t:'Cancel', v:0}, {t:'Delete', v:1, cls:'dng'}])) return false;
+ const m = await bdMeta(); m.list = m.list.filter(x => x.id !== id); delete m.nm[id]; await bdSaveMeta(); await Store.set('bd_' + id, {s:[], mig:1}); const ix = await mpIdx('dump'); delete ix[id]; await Store.set('bd_idx', {d:ix}); if (dumpSel === id) dumpSel = null; if (Prefs.bdLast === id) { Prefs.bdLast = null; savePrefs(); } toast('Page deleted'); return true; }
+async function bdPanel(box, cur, reopen) { box.replaceChildren(); const ix = await mpIdx('dump'), L = await bdList();
+ const hd = el('div', 'bdp-hd'); hd.append(el('div', 'fn-ph', 'Pages')); const nw = el('button', 'bdp-new', '+ New Page'); nw.type = 'button'; nw.onclick = async () => { if (await bdNew()) reopen(); }; hd.append(nw); box.append(hd);
+ const ls = el('div', 'bdp-list'); L.forEach(p => { const r = el('button', 'bdp-row' + (p.id === cur ? ' on' : '')); r.type = 'button'; r.append(el('b', '', p.n), el('small', '', ix[p.id] ? ix[p.id] + (ix[p.id] === 1 ? ' line' : ' lines') : 'Empty')); r.onclick = () => { dumpSel = p.id; reopen(); }; ls.append(r); }); box.append(ls);
+ const ft = el('div', 'bdp-ft'); const rn = el('button', 'hchip', 'Rename'); rn.type = 'button'; rn.onclick = async () => { if (await bdRename(cur)) reopen(); }; const dl = el('button', 'hchip', 'Delete Page'); dl.type = 'button'; dl.onclick = async () => { if (await bdDelete(cur)) reopen(); }; ft.append(rn, dl); box.append(ft); }
+async function renderBdList() { const my = LT, rows = $('#rows'); setLT('Brainstorming'); rows.replaceChildren(); const nb = el('button', 'nrow'); nb.style.cssText = 'color:var(--acc);font-weight:600;width:100%'; nb.textContent = '+ New Page'; nb.onclick = async () => { if (await bdNew()) { location.hash = 'f-dump'; openHw('dump'); renderBdList(); } }; rows.append(nb);
+ const ix = await mpIdx('dump'), L = await bdList(); if (LT !== my) return; $('#lCount').textContent = L.length + (L.length === 1 ? ' page' : ' pages'); const box = el('div', 'mp-list'); rows.append(box);
+ L.forEach(p => { const c = el('button', 'mp-card hand' + (curFolder === 'dump' && dumpSel === p.id ? ' cur' : '')), ic = el('span', 'mp-ic'); ic.innerHTML = hsvg('pen', 2); const tx = el('div', 'mp-tx'); tx.append(el('b', '', p.n), el('small', '', ix[p.id] ? ix[p.id] + ' lines' : 'Empty')); c.append(ic, tx); c.onclick = () => { dumpSel = p.id; if (location.hash !== '#f-dump') location.hash = 'f-dump'; else openHw('dump'); }; box.append(c); }); }
+
 async function openHw(MODE) {
  const HC = HWC[MODE];
  if (MP.flush) { try { await MP.flush(); } catch (e) {} MP.flush = null; }
  if (pad) { pad.destroy(); pad = null; } curKey = null; curFolder = HC.folder; try { updUndo(); } catch (e) {}
  if (MODE === 'mind') await mpSeedDemo();
- const YRM = MODE === 'dump', td = YRM ? String(new Date().getFullYear()) : ymd(new Date()); if (!HC.sel || (YRM && HC.sel.length !== 4)) HC.sel = td; const ds = HC.sel, F = fnPrefs();
+ const YRM = MODE === 'dump', td = YRM ? String(new Date().getFullYear()) : ymd(new Date()); if (YRM) { const L0 = await bdList(); if (!HC.sel || !L0.some(x => x.id === HC.sel)) HC.sel = L0.some(x => x.id === Prefs.bdLast) ? Prefs.bdLast : L0[0].id; if (Prefs.bdLast !== HC.sel) { Prefs.bdLast = HC.sel; savePrefs(); } } else if (!HC.sel) HC.sel = td; const ds = HC.sel, F = fnPrefs(), PGN = YRM ? await bdName(ds) : '';
  document.querySelectorAll('.fn-float,.fn-pop').forEach(x => x.remove());
  const sh = $('#sheet'); sh.replaceChildren(); sh.dataset.v = 'mind';
  const W = el('div', 'mp-wrap'); sh.append(W);
  let doc0 = await Store.get(HC.pre + ds);
- if (YRM && !(doc0 && doc0.s && doc0.s.length) && !(doc0 && doc0.mig)) { const ixd = await mpIdx('dump'), days = Object.keys(ixd).filter(k => k.length === 10 && k.startsWith(ds)).sort(); if (days.length) { const all = []; let off = 0; for (const dd of days) { const v = await Store.get('bd_' + dd); const ss = v && v.s || []; if (!ss.length) continue; let maxY = 0; ss.forEach(x => x.p.forEach(p => { maxY = Math.max(maxY, p[1]); })); ss.forEach(x => { const c = JSON.parse(JSON.stringify(x)); c.p.forEach(p => { p[1] += off; }); all.push(c); }); off += Math.ceil((maxY - MP.TOP) / 64 + 1) * 64; } doc0 = {s:all, bg:(doc0 && doc0.bg) || 'lined', mig:1}; await Store.set(HC.pre + ds, doc0); ixd[ds] = 1; await Store.set('bd_idx', {d:ixd}); } } let S = doc0 && Array.isArray(doc0.s) ? doc0.s : [], BG = (doc0 && doc0.bg) || F.paper || 'lined', NBX = Object.assign({}, doc0 && doc0.nb || {}); MP.GAP = mpGap(BG); if (HC.sel !== ds) return; const ix = await mpIdx(MODE); const isSmp = MODE === 'mind' && (Prefs.mpSamples || []).includes(ds) && ix[ds];
+ if (YRM && /^\d{4}$/.test(ds) && !(doc0 && doc0.s && doc0.s.length) && !(doc0 && doc0.mig)) { const ixd = await mpIdx('dump'), days = Object.keys(ixd).filter(k => k.length === 10 && k.startsWith(ds)).sort(); if (days.length) { const all = []; let off = 0; for (const dd of days) { const v = await Store.get('bd_' + dd); const ss = v && v.s || []; if (!ss.length) continue; let maxY = 0; ss.forEach(x => x.p.forEach(p => { maxY = Math.max(maxY, p[1]); })); ss.forEach(x => { const c = JSON.parse(JSON.stringify(x)); c.p.forEach(p => { p[1] += off; }); all.push(c); }); off += Math.ceil((maxY - MP.TOP) / 64 + 1) * 64; } doc0 = {s:all, bg:(doc0 && doc0.bg) || 'lined', mig:1}; await Store.set(HC.pre + ds, doc0); ixd[ds] = 1; await Store.set('bd_idx', {d:ixd}); } } let S = doc0 && Array.isArray(doc0.s) ? doc0.s : [], BG = (doc0 && doc0.bg) || F.paper || 'notes', NBX = Object.assign({}, doc0 && doc0.nb || {}); MP.GAP = mpGap(BG); if (HC.sel !== ds) return; const ix = await mpIdx(MODE); const isSmp = MODE === 'mind' && (Prefs.mpSamples || []).includes(ds) && ix[ds];
  /* header */
  const hd = el('div', 'mp-hd'), ttl = el('div', 'mp-ttl'); ttl.append(el('small', '', HC.title + (isSmp ? ' · Sample' : '')));
- const h1 = el('h1', '', YRM ? 'Brain Dump ' + ds : (d => d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ' · ' + DOW[d.getDay()].slice(0, 3))(pYmd(ds))); ttl.append(h1); 
- const nav = el('div', 'mp-nav'); const go = k => { if (YRM) { HC.sel = String(+ds + k); openHw(MODE); return; } const x = pYmd(ds); x.setDate(x.getDate() + k); HC.sel = ymd(x); openHw(MODE); };
+ const h1 = el('h1', '', YRM ? PGN : (d => d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ' · ' + DOW[d.getDay()].slice(0, 3))(pYmd(ds))); ttl.append(h1); 
+ const nav = el('div', 'mp-nav'); const go = async k => { if (YRM) { const L = await bdList(), i = L.findIndex(x => x.id === ds), j = i + k; if (j < 0 || j >= L.length) return; HC.sel = L[j].id; openHw(MODE); return; } const x = pYmd(ds); x.setDate(x.getDate() + k); HC.sel = ymd(x); openHw(MODE); };
  const pgB = el('button', 'mp-calb'); pgB.innerHTML = FN_IC.pages; pgB.setAttribute('aria-label', 'Show or hide the pages list'); pgB.title = 'Pages'; pgB.classList.toggle('on', !Prefs.noList); pgB.onclick = () => { Prefs.noList = !Prefs.noList; savePrefs(); applyCollapse(); pgB.classList.toggle('on', !Prefs.noList); if (!Prefs.noList) renderHwList(MODE); };
  const pv = el('button', 'mp-nb'); pv.innerHTML = I.l; pv.setAttribute('aria-label', 'Previous day'); pv.onclick = () => go(-1);
  const nx = el('button', 'mp-nb'); nx.innerHTML = I.r; nx.setAttribute('aria-label', 'Next day'); nx.onclick = () => go(1);
@@ -4838,12 +4865,12 @@ async function openHw(MODE) {
  const ppB = el('button', 'mp-calb'); ppB.innerHTML = FN_IC.paper; ppB.setAttribute('aria-label', 'Paper style'); ppB.title = 'Paper Style';
  const ppP = el('div', 'mp-cal mp-ppp'); ppP.hidden = true;
  const drawPP = () => { ppP.replaceChildren(); ppP.append(el('div', 'fn-ph', 'Paper Style')); const gr = el('div', 'mp-ppg');
-  [['lined', 'Lined'], ['narrow', 'Narrow Lined'], ['small', 'Small Lined'], ['grid', 'Grid'], ['dots', 'Dot Grid'], ['blank', 'Blank']].forEach(([k, l]) => { const b = el('button', 'mp-pp' + (BG === k ? ' on' : '')); b.type = 'button'; const sw2 = el('span', 'mp-pps ' + k); b.append(sw2, el('b', '', l)); b.onclick = () => { BG = k; MP.GAP = mpGap(BG); dirty = true; flush(); layout(); drawBg(); drawPP(); }; gr.append(b); }); ppP.append(gr);
-  const po = el('label', 'fn-sw'); const ck = el('input'); ck.type = 'checkbox'; ck.checked = (F.paper || 'lined') === BG; ck.onchange = () => { F.paper = ck.checked ? BG : 'lined'; savePrefs(); }; po.append(el('span', '', 'Use for New Pages'), ck, el('i')); ppP.append(po); };
+  [['lined', 'Lined'], ['narrow', 'Narrow Lined'], ['small', 'Small Lined'], ['notes', 'Notes Lined'], ['grid', 'Grid'], ['dots', 'Dot Grid'], ['blank', 'Blank']].forEach(([k, l]) => { const b = el('button', 'mp-pp' + (BG === k ? ' on' : '')); b.type = 'button'; const sw2 = el('span', 'mp-pps ' + k); b.append(sw2, el('b', '', l)); b.onclick = () => { BG = k; MP.GAP = mpGap(BG); dirty = true; flush(); layout(); drawBg(); drawPP(); }; gr.append(b); }); ppP.append(gr);
+  const po = el('label', 'fn-sw'); const ck = el('input'); ck.type = 'checkbox'; ck.checked = (F.paper || 'notes') === BG; ck.onchange = () => { F.paper = ck.checked ? BG : 'lined'; savePrefs(); }; po.append(el('span', '', 'Use for New Pages'), ck, el('i')); ppP.append(po); };
  ppB.onclick = () => { ppP.hidden = !ppP.hidden; ppB.classList.toggle('on', !ppP.hidden); if (!ppP.hidden) drawPP(); calP.hidden = true; cb.classList.remove('on'); };
- if (YRM) { hd.classList.add('yr'); const yc = el('div', 'mp-yr'); const yb = el('b', '', ds); yc.append(pv, yb, nx); ttl.replaceChildren(el('small', '', 'Brain Dump'), yc); nav.append(tb, ppB); } else nav.append(tb, pv, nx, cb, ppB); pv.setAttribute('aria-label', YRM ? 'Previous year' : 'Previous day'); nx.setAttribute('aria-label', YRM ? 'Next year' : 'Next day'); hd.append(ttl, nav); W.append(hd);
+ if (YRM) { hd.classList.add('yr'); const yc = el('div', 'mp-yr'); const yb = el('button', 'mp-pgn', PGN); yb.title = 'Pages'; yc.append(pv, yb, nx); ttl.replaceChildren(el('small', '', 'Brainstorming'), yc); const pgL = el('button', 'mp-calb'); pgL.innerHTML = FN_IC.pages; pgL.setAttribute('aria-label', 'Pages'); pgL.title = 'Pages'; const bdP = el('div', 'mp-cal mp-bdp'); bdP.hidden = true; W._bdP = bdP; const tgl = () => { bdP.hidden = !bdP.hidden; pgL.classList.toggle('on', !bdP.hidden); ppP.hidden = true; ppB.classList.remove('on'); if (!bdP.hidden) bdPanel(bdP, ds, () => openHw(MODE)); }; pgL.onclick = tgl; yb.onclick = tgl; ppB.addEventListener('click', () => { bdP.hidden = true; pgL.classList.remove('on'); }); (async () => { const L = await bdList(), i = L.findIndex(x => x.id === ds); pv.disabled = i <= 0; nx.disabled = i < 0 || i >= L.length - 1; })(); nav.append(pgL, ppB); } else nav.append(tb, pv, nx, cb, ppB); pv.setAttribute('aria-label', YRM ? 'Previous page' : 'Previous day'); nx.setAttribute('aria-label', YRM ? 'Next page' : 'Next day'); hd.append(ttl, nav); W.append(hd);
  /* calendar popover (hidden until the button is tapped) */
- const calP = el('div', 'mp-cal'); calP.hidden = true; W.append(calP, ppP); let calM = ds.slice(0, 7);
+ const calP = el('div', 'mp-cal'); calP.hidden = true; W.append(calP, ppP); if (W._bdP) W.append(W._bdP); let calM = ds.slice(0, 7);
  const drawCal = async () => { calP.replaceChildren(); const [y, m] = calM.split('-').map(Number), days = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
   const ch = el('div', 'mp-ch'); const a = el('button', 'mp-nb'); a.innerHTML = I.l; a.setAttribute('aria-label', 'Previous month'); a.onclick = () => { calM = ym(new Date(y, m - 2, 1)); drawCal(); };
   const b = el('button', 'mp-nb'); b.innerHTML = I.r; b.setAttribute('aria-label', 'Next month'); b.onclick = () => { calM = ym(new Date(y, m, 1)); drawCal(); };
@@ -4933,22 +4960,22 @@ async function openHw(MODE) {
  const more = el('button', 'mp-more', '+ More Lines'); more.type = 'button'; W.append(more);
  let UND = [], RED = [], lines = 24, sc = 1, dpr = 1, sel = null, lastLines = 0;
  const needLines = () => { let maxY = 0; S.forEach(s => s.p.forEach(p => { if (p[1] > maxY) maxY = p[1]; })); const want = Math.ceil((maxY - MP.TOP) / MP.GAP) + 4; return Math.max(24, lastLines, want > lines ? Math.ceil((want + 6) / 6) * 6 : lines); };
- const drawBg = () => { const wpx = paper.clientWidth || 800, hpx = parseFloat(paper.style.height) || 0, g = bg.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const dk = isDark(); g.clearRect(0, 0, wpx, hpx);
-  { g.save(); g.textBaseline = 'alphabetic'; const ty = (MP.TOP - 30) * sc; g.font = '800 ' + Math.max(8, 15 * sc) + 'px -apple-system, system-ui, sans-serif'; g.fillStyle = dk ? 'rgba(227,192,122,.9)' : 'rgba(150,112,40,.95)'; g.textAlign = 'left'; const pname = (MODE === 'dump' ? 'BRAIN DUMP' : 'MANIFESTATION & GRATITUDE'); if (g.letterSpacing !== undefined) g.letterSpacing = (1.5 * sc) + 'px'; g.fillText(pname, (MP.LM + 8) * sc, ty); if (g.letterSpacing !== undefined) g.letterSpacing = '0px'; g.font = '700 ' + Math.max(9, 19 * sc) + 'px -apple-system, system-ui, sans-serif'; g.fillStyle = dk ? 'rgba(255,255,255,.85)' : 'rgba(40,34,24,.9)'; g.textAlign = 'right'; g.fillText(MODE === 'dump' ? ds : (d => d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ' · ' + DOW[d.getDay()].slice(0, 3))(pYmd(ds)), (MP.W - 24) * sc, ty); g.restore(); }
+ const drawBg = () => { const wpx = paper.clientWidth || 800, hpx = parseFloat(paper.style.height) || 0, g = bg.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const dk = false; g.clearRect(0, 0, wpx, hpx);
+  { g.save(); g.textBaseline = 'alphabetic'; const ty = (MP.TOP - 30) * sc; g.font = '800 ' + Math.max(8, 15 * sc) + 'px -apple-system, system-ui, sans-serif'; g.fillStyle = dk ? 'rgba(227,192,122,.9)' : 'rgba(150,112,40,.95)'; g.textAlign = 'left'; const pname = (MODE === 'dump' ? 'BRAINSTORMING' : 'MANIFESTATION & GRATITUDE'); if (g.letterSpacing !== undefined) g.letterSpacing = (1.5 * sc) + 'px'; g.fillText(pname, (MP.LM + 8) * sc, ty); if (g.letterSpacing !== undefined) g.letterSpacing = '0px'; g.font = '700 ' + Math.max(9, 19 * sc) + 'px -apple-system, system-ui, sans-serif'; g.fillStyle = dk ? 'rgba(255,255,255,.85)' : 'rgba(40,34,24,.9)'; g.textAlign = 'right'; g.fillText(MODE === 'dump' ? (t => { const mx = (MP.W - 24 - MP.LM - 260) * sc; if (g.measureText(t).width <= mx) return t; while (t.length > 3 && g.measureText(t + '…').width > mx) t = t.slice(0, -1); return t.trim() + '…'; })(PGN) : (d => d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ' · ' + DOW[d.getDay()].slice(0, 3))(pYmd(ds)), (MP.W - 24) * sc, ty); g.restore(); }
   const NB = mpNumbers(S, NBX), used = NB.used, num = NB.num; const nextL = -1;
   g.lineWidth = 1; g.font = '700 ' + Math.max(8, MP.GAP * .3 * sc) + 'px -apple-system, system-ui, sans-serif'; g.textAlign = 'right';
-  const lc = dk ? 'rgba(255,255,255,.12)' : 'rgba(96,78,40,.30)', mc = dk ? 'rgba(255,255,255,.06)' : 'rgba(96,78,40,.15)', yEnd = (MP.TOP + lines * MP.GAP) * sc;
+  const lc = BG === 'notes' ? 'rgba(60,60,67,.26)' : dk ? 'rgba(255,255,255,.12)' : 'rgba(96,78,40,.30)', mc = dk ? 'rgba(255,255,255,.06)' : 'rgba(96,78,40,.15)', yEnd = (MP.TOP + lines * MP.GAP) * sc;
   if (BG === 'grid' || BG === 'lgrid') { const stp = BG === 'grid' ? 32 : MP.GAP; g.strokeStyle = BG === 'grid' ? (dk ? 'rgba(255,255,255,.1)' : 'rgba(96,78,40,.22)') : lc; for (let x = MP.LM; x <= MP.W - 20; x += stp) { const xx = Math.round(x * sc) + .5; g.beginPath(); g.moveTo(xx, MP.TOP * sc); g.lineTo(xx, yEnd); g.stroke(); } for (let y0 = MP.TOP; y0 <= MP.TOP + lines * MP.GAP + .1; y0 += stp) { const y = Math.round(y0 * sc) + .5; g.beginPath(); g.moveTo(MP.LM * sc, y); g.lineTo(wpx - 24 * sc, y); g.stroke(); } }
   if (false) { g.strokeStyle = mc; for (let x = MP.LM; x <= MP.W - 20; x += MP.GAP / 2) { const xx = Math.round(x * sc) + .5; g.beginPath(); g.moveTo(xx, (MP.TOP) * sc); g.lineTo(xx, yEnd); g.stroke(); } for (let i = 0; i <= lines * 2; i++) { if (i % 2 === 0) continue; const y = Math.round((MP.TOP + i * MP.GAP / 2) * sc) + .5; g.beginPath(); g.moveTo(MP.LM * sc, y); g.lineTo(wpx - 24 * sc, y); g.stroke(); } }
   if (BG === 'dots') { g.fillStyle = dk ? 'rgba(255,255,255,.28)' : 'rgba(96,78,40,.45)'; for (let i = 0; i <= lines * MP.GAP / 32; i++) for (let x = MP.LM; x <= MP.W - 20; x += 32) { g.beginPath(); g.arc(x * sc, (MP.TOP + i * 32) * sc, Math.max(1, 1.6 * sc), 0, 7); g.fill(); } }
-  for (let i = 1; i <= lines; i++) { const y = Math.round((MP.TOP + i * MP.GAP) * sc) + .5; if (BG === 'lined' || BG === 'narrow' || BG === 'small') { g.strokeStyle = lc; g.beginPath(); g.moveTo(MP.LM * sc, y); g.lineTo(wpx - 24 * sc, y); g.stroke(); }
+  for (let i = 1; i <= lines; i++) { const y = Math.round((MP.TOP + i * MP.GAP) * sc) + .5; if (BG === 'lined' || BG === 'narrow' || BG === 'small' || BG === 'notes') { g.strokeStyle = lc; g.beginPath(); g.moveTo(MP.LM * sc, y); g.lineTo(wpx - 24 * sc, y); g.stroke(); }
    if (num[i]) { g.fillStyle = dk ? 'rgba(227,192,122,.85)' : 'rgba(150,112,40,.95)'; g.fillText(String(num[i]), (MP.LM - 12) * sc, y - .2 * MP.GAP * sc); }
    else if (i === nextL) { g.fillStyle = dk ? 'rgba(227,192,122,.3)' : 'rgba(150,112,40,.35)'; g.fillText(String(NB.n + 1), (MP.LM - 12) * sc, y - .2 * MP.GAP * sc); } }
   if (BG !== 'blank' && BG !== 'dots' && MODE !== 'dump') { g.strokeStyle = dk ? 'rgba(227,192,122,.3)' : 'rgba(201,110,80,.45)'; } else g.strokeStyle = 'rgba(0,0,0,0)'; g.beginPath(); g.moveTo(MP.LM * sc - .5, (MP.TOP - 10) * sc); g.lineTo(MP.LM * sc - .5, hpx - 20 * sc); g.stroke(); };
- let layW = 0; const layout = () => { lines = needLines(); const wpx = paper.clientWidth || 800; layW = wpx; sc = wpx / MP.W; dpr = Math.min(2.5, window.devicePixelRatio || 1); const hU = MP.TOP + lines * MP.GAP + 40, hpx = Math.round(hU * sc);
+ let layW = 0; const layout = () => { lines = needLines(); const wpx = paper.clientWidth || 800; layW = wpx; sc = wpx / MP.W; dpr = Math.min(2.5, window.devicePixelRatio || 1); const hU = MP.TOP + lines * MP.GAP + 40, hpx = Math.round(hU * sc); dpr = Math.max(.5, Math.min(dpr, Math.sqrt(1.2e7 / Math.max(1, wpx * hpx)), 16000 / Math.max(1, hpx)));
   paper.style.height = hpx + 'px'; [bg, cv, ov].forEach(c => { c.width = Math.round(wpx * dpr); c.height = Math.round(hpx * dpr); c.style.width = wpx + 'px'; c.style.height = hpx + 'px'; });
   render(); paintRuler(); };
- const render = () => { const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cv.width, cv.height); const dk = isDark(); S.filter(s => s.t === 'hl').forEach(s => fnDraw(g, s, sc, dk)); S.filter(s => s.t !== 'hl').forEach(s => fnDraw(g, s, sc, dk)); ph.hidden = S.length > 0; drawSel(); paintSt(); };
+ const render = () => { const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cv.width, cv.height); const dk = false; S.filter(s => s.t === 'hl').forEach(s => fnDraw(g, s, sc, dk)); S.filter(s => s.t !== 'hl').forEach(s => fnDraw(g, s, sc, dk)); ph.hidden = S.length > 0; drawSel(); paintSt(); };
  const snap = () => { UND.push(JSON.stringify(S)); if (UND.length > 80) UND.shift(); RED = []; };
  let svT = 0, dirty = false; const changed = () => { render(); if (needLines() > lines) layout(); drawBg(); paintBar(); dirty = true; clearTimeout(svT); svT = setTimeout(flush, 120); };
  const flush = () => { clearTimeout(svT); if (!dirty) return; dirty = false; return save(); };
@@ -5055,6 +5082,18 @@ async function openHw(MODE) {
  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
  const stopStylus = e => { const t = e.touches && e.touches[0]; if (!t) return; if (t.touchType === 'stylus' || !Prefs.pencilOnly || pid != null) { if (e.cancelable) e.preventDefault(); } };
  cv.addEventListener('touchstart', stopStylus, {passive:false}); cv.addEventListener('touchmove', stopStylus, {passive:false});
+ { let tf = null, vel = 0, raf = 0; const S0 = () => $('#scroll'); const mid = e => (e.touches[0].clientY + e.touches[1].clientY) / 2;
+  cv.addEventListener('touchstart', e => { if (e.touches.length >= 2) { cancelAnimationFrame(raf); cur = null; pid = null; lasso = null; drag = null; erasing = null; try { render(); } catch (er) {} tf = {y:mid(e), t:performance.now()}; vel = 0; if (e.cancelable) e.preventDefault(); } }, {passive:false});
+  cv.addEventListener('touchmove', e => { if (tf && e.touches.length >= 2) { const y = mid(e), now = performance.now(), dy = y - tf.y, s = S0(); if (s) s.scrollTop -= dy; vel = dy / Math.max(1, now - tf.t); tf = {y, t:now}; if (e.cancelable) e.preventDefault(); } }, {passive:false});
+  const endTF = e => { if (!tf || e.touches.length >= 2) return; tf = null; const s = S0(); let v = vel * 16; const step = () => { if (!s || Math.abs(v) < .4) return; s.scrollTop -= v; v *= .95; raf = requestAnimationFrame(step); }; step(); };
+  cv.addEventListener('touchend', endTF); cv.addEventListener('touchcancel', endTF);
+  const blockTF = ev => { if (tf) ev.stopImmediatePropagation(); }; cv.addEventListener('pointermove', blockTF, true); cv.addEventListener('pointerup', blockTF, true); }
+ { const s = $('#scroll'); if (s) { document.querySelectorAll('.mp-sb').forEach(x => x.remove()); const sb = el('div', 'mp-sb'), th = el('div', 'mp-sbt'); sb.append(th); document.body.append(sb);
+  const upd = () => { if (!W.isConnected) { sb.remove(); s.removeEventListener('scroll', upd); return; } const r = s.getBoundingClientRect(), H = s.scrollHeight, h = s.clientHeight; if (H <= h * 1.25) { sb.hidden = true; return; } sb.hidden = false; sb.style.top = r.top + 'px'; sb.style.height = r.height + 'px'; sb.style.left = (r.right - 26) + 'px'; const tH = Math.max(56, r.height * h / H); th.style.height = tH + 'px'; th.style.transform = 'translateY(' + ((r.height - tH) * s.scrollTop / (H - h)) + 'px)'; };
+  s.addEventListener('scroll', upd, {passive:true}); window.addEventListener('resize', upd); [200, 800, 2000].forEach(t => setTimeout(upd, t));
+  let dg = null; th.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); th.setPointerCapture(e.pointerId); dg = {y:e.clientY, st:s.scrollTop}; th.classList.add('on'); });
+  th.addEventListener('pointermove', e => { if (!dg) return; const r = s.getBoundingClientRect(), H = s.scrollHeight, h = s.clientHeight; s.scrollTop = dg.st + (e.clientY - dg.y) * (H - h) / Math.max(1, r.height - th.offsetHeight); });
+  const up = () => { dg = null; th.classList.remove('on'); }; th.addEventListener('pointerup', up); th.addEventListener('pointercancel', up); } }
  const scr = $('#scroll'); let lockTop = null; if (scr) scr.addEventListener('scroll', () => { if (pid != null && lockTop != null && scr.scrollTop !== lockTop) scr.scrollTop = lockTop; }, {passive:true});
  cv.addEventListener('pointerdown', () => { lockTop = scr ? scr.scrollTop : null; }, true);
  const docDown = e => { if (!W.isConnected) { document.removeEventListener('pointerdown', docDown, true); fl.remove(); pop.remove(); return; } if (!pop.hidden && !pop.contains(e.target) && !fl.contains(e.target)) closePop(); if (!calP.hidden && !calP.contains(e.target) && !cb.contains(e.target)) { calP.hidden = true; cb.classList.remove('on'); } if (!ppP.hidden && !ppP.contains(e.target) && !ppB.contains(e.target)) { ppP.hidden = true; ppB.classList.remove('on'); } };
@@ -5062,8 +5101,8 @@ async function openHw(MODE) {
  MP.flush = () => { commitText(); return flush(); };
  const onHide = () => { if (document.visibilityState === 'hidden' && MP.flush) MP.flush(); }; document.addEventListener('visibilitychange', onHide); const onPH = () => { if (MP.flush) MP.flush(); }; window.addEventListener('pagehide', onPH);
  const gone = () => { if (!W.isConnected) { fl.remove(); pop.remove(); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', onPH); } }; window.addEventListener('hashchange', () => { if (MP.flush) MP.flush(); setTimeout(gone, 50); });
- setTouch(); paintSt(); layout(); drawBg(); paintBar(); if (MODE === 'mind') renderHwList('mind');
- requestAnimationFrame(() => { const scr2 = $('#scroll'); let maxY = 0; S.forEach(x => { const b = fnIsBox(x) ? fnItemBox(x) : null; if (b) maxY = Math.max(maxY, b[3]); else x.p.forEach(q => { maxY = Math.max(maxY, q[1]); }); }); if (scr2 && maxY > 0) { const pr = paper.getBoundingClientRect(), sr = scr2.getBoundingClientRect(), target = scr2.scrollTop + pr.top - sr.top + maxY * sc - scr2.clientHeight * .55; if (target > 0) scr2.scrollTop = target; } });
+ setTouch(); paintSt(); layout(); drawBg(); paintBar(); renderHwList(MODE);
+ { const s0 = $('#scroll'); if (s0) s0.scrollTop = 0; requestAnimationFrame(() => { const s1 = $('#scroll'); if (s1) s1.scrollTop = 0; }); }
  requestAnimationFrame(() => { placeFl(); if (!F.pos) { const r = fl.getBoundingClientRect(); F.pos = {x:r.left / innerWidth, y:r.top / innerHeight}; savePrefs(); } }); 
  window.addEventListener('resize', () => { if (fl.isConnected) placeFl(); });
  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!paper.isConnected) { ro.disconnect(); fl.remove(); pop.remove(); return; } if (Math.abs(paper.clientWidth - layW) > 2) { commitText(); layout(); drawBg(); placeFl(); } }); ro.observe(paper); }
@@ -5071,6 +5110,7 @@ async function openHw(MODE) {
 async function renderMindList() { return renderHwList('mind'); }
 async function renderHwList(MODE) {
  const HC = HWC[MODE];
+ if (MODE === 'dump') return renderBdList();
  const my = LT, rows = $('#rows'); setLT(HC.title); rows.replaceChildren();
  const nb = el('button', 'nrow'); nb.style.cssText = 'color:var(--acc);font-weight:600;width:100%'; nb.textContent = MODE === 'dump' ? 'This Year’s Brain Dump' : '+ Today’s Page'; nb.onclick = () => { HC.sel = MODE === 'dump' ? String(new Date().getFullYear()) : ymd(new Date()); location.hash = HC.hash; openHw(MODE); renderMindList(); }; rows.append(nb);
  if (MODE === 'mind') await mpSeedDemo(); const ix = await mpIdx(MODE); if (LT !== my) return; const YRM = MODE === 'dump', td = YRM ? String(new Date().getFullYear()) : ymd(new Date()), days = Object.keys(ix).filter(k => ix[k] && (!YRM || k.length === 4)); if (!days.includes(td)) days.push(td); days.sort().reverse(); const box = el('div', 'mp-list'); rows.append(box);
@@ -5927,7 +5967,7 @@ async function renderMindListOld() {
 }
 function newMind(forDs) { mindSel = typeof forDs === 'string' ? forDs : ymd(new Date()); location.hash = 'f-mindset'; return; }
 function newMindOld(forDs) { const t = typeof forDs === 'string' ? forDs : ymd(new Date()); let n = 1; const used = k => INDEX[k] || (curKey === k && pad && pad.strokes.length) || (n === 1 && INDEX['g' + t]); while (used('g' + t + '-' + p2(n))) n++; location.hash = 'g' + t + '-' + p2(n); setPane('ed'); }
-function newDump() { dumpSel = String(new Date().getFullYear()); location.hash = 'f-dump'; }
+function newDump() { location.hash = 'f-dump'; }
 function newDumpOld() {
  const t = ymd(new Date()); let n = 1; while (INDEX['b' + t + '-' + p2(n)] || (curKey === 'b' + t + '-' + p2(n) && pad && pad.strokes.length)) n++;
  location.hash = 'b' + t + '-' + p2(n); setPane('ed');
@@ -5935,10 +5975,10 @@ function newDumpOld() {
 const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>';
 function longPress(elm, fn) { let t = null; const clear = () => { clearTimeout(t); t = null; }; elm.addEventListener('contextmenu', e => { e.preventDefault(); fn(); }); elm.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; clear(); t = setTimeout(() => { t = 'fired'; fn(); }, 550); }); ['pointerup', 'pointercancel', 'pointerleave', 'pointermove'].forEach(ev => elm.addEventListener(ev, e => { if (ev === 'pointermove' && t && t !== 'fired' && Math.abs(e.movementY) + Math.abs(e.movementX) < 3) return; if (t !== 'fired') clear(); })); elm.addEventListener('click', e => { if (t === 'fired') { e.preventDefault(); e.stopPropagation(); t = null; } }, true); }
 async function deleteDump(key) { return deletePage(key);
- if (!await dialog('Delete This Brain Dump?', 'Everything on this page will be permanently removed.', [{t:'Cancel', v:0}, {t:'Delete', v:1, cls:'dng'}])) return;
+ if (!await dialog('Delete This Page?', 'Everything on this page will be permanently removed.', [{t:'Cancel', v:0}, {t:'Delete', v:1, cls:'dng'}])) return;
  if (pad && pad.key === key) { pad.strokes = []; pad.inkChanged = false; pad.dirty = false; pad.ro.disconnect(); pad = null; }
  await Store.set('pg_' + key, {h:0, s:[], o:[0], p:'grid', r:0}); touchIndex(key, 0, 0); setSearch(key, 't', ''); setSearch(key, 'h', '');
- location.hash = 'f-dump'; toast('Brain Dump deleted');
+ location.hash = 'f-dump'; toast('Page deleted');
 }
 async function addYear() {
  const box = el('div'); box.innerHTML = '<label for="ny">Year</label><input id="ny" class="fld" type="number" min="2000" max="2100">'; box.querySelector('#ny').value = new Date().getFullYear() + 1;
@@ -6112,8 +6152,8 @@ async function loadMeta() {
  if (gone.length) { for (const [id] of gone) { delete META.trash[id]; await Store.set(id, {}); } await saveMeta(); }
 }
 const isPinned = k => !!META.pin[k], isArchived = k => !!META.arch[k];
-const KIND = {d:'Daily Pages', b:'Brain Dumps', r:'Reviews', a:'Reviews', e:'Reviews', w:'Strengths & Weaknesses', y:'Goals', q:'Goals', m:'Goals', k:'Goals', p:'Goals', v:'Goals'};
-const KIND1 = {d:'Daily Page', b:'Brain Dump', r:'Month Review', a:'Year Review', e:'Quarter Review', w:'Strengths & Weaknesses Page', y:'Year Page', q:'Quarter Page', m:'Month Page', k:'Week Page', p:'Custom Goal Page', v:'Vision Page'};
+const KIND = {d:'Daily Pages', b:'Brainstorming', r:'Reviews', a:'Reviews', e:'Reviews', w:'Strengths & Weaknesses', y:'Goals', q:'Goals', m:'Goals', k:'Goals', p:'Goals', v:'Goals'};
+const KIND1 = {d:'Daily Page', b:'Brainstorming Page', r:'Month Review', a:'Year Review', e:'Quarter Review', w:'Strengths & Weaknesses Page', y:'Year Page', q:'Quarter Page', m:'Month Page', k:'Week Page', p:'Custom Goal Page', v:'Vision Page'};
 const PIN_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3z"/><path d="M12 14v6"/></svg>';
 const ARCH_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1.5"/><path d="M5 8.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5M10 12.5h4"/></svg>';
 const RESTORE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>';
@@ -6903,7 +6943,7 @@ function renderSide() {
   a.innerHTML = I[n.i]; a.append(el('span', '', NM(n.k, n.t))); a.dataset.rail = NM(n.k, n.t);
   const cnt = ty => Object.keys(INDEX).filter(k => ty.includes(k[0]) && INDEX[k].n).length;
   let c = null;
-  if (n.k === 'journal') c = cnt('d'); else if (n.k === 'dump') c = cnt('b'); else if (n.k === 'goals') c = cnt('yqmkpvraew');
+  if (n.k === 'journal') c = cnt('d'); else if (n.k === 'dump') c = (o => Object.keys(o).filter(k => o[k]).length)(MPIDX.dump || {}); else if (n.k === 'goals') c = cnt('yqmkpvraew');
   else if (n.k === 'habits' && HAB) c = HAB.list.length;
   else if (n.k === 'pinned') c = Object.keys(META.pin).length || null; else if (n.k === 'archive') c = Object.keys(META.arch).length || null; else if (n.k === 'trash') c = Object.keys(META.trash).length || null;
   else if (n.k === 'planner') { const d = COLDATA.events; if (d) c = d.filter(x => x.status !== 'done').length; else colItems('events').then(() => renderSide()); }
@@ -6981,7 +7021,7 @@ function renderList() {
  setLT(f === 'today' ? 'Daily Pages' : fd.t);
  const keys = folderKeys(f); const written = keys.filter(k => INDEX[k] && INDEX[k].n).length;
  if (f === 'mindset') { const nb = el('button', 'nrow'); nb.style.cssText = 'color:var(--acc);font-weight:600;width:100%'; nb.textContent = '+ New Page'; nb.onclick = newMind; rows.append(nb); }
- if (f === 'dump') { const nb = el('button', 'nrow'); nb.style.cssText = 'color:var(--acc);font-weight:600;width:100%'; nb.textContent = '+ New Brain Dump'; nb.onclick = newDump; rows.append(nb); if (!keys.length) rows.append(el('div', 'empty', 'Your space for rough work, brain training, quick sums, mind maps and planning. Begin a fresh page whenever inspiration strikes.')); } $('#lCount').textContent = written + (written === 1 ? ' page' : ' pages') + ' written';
+ if (f === 'dump') { const nb = el('button', 'nrow'); nb.style.cssText = 'color:var(--acc);font-weight:600;width:100%'; nb.textContent = '+ New Page'; nb.onclick = newDump; rows.append(nb); if (!keys.length) rows.append(el('div', 'empty', 'Your space for rough work, brain training, quick sums, mind maps and planning. Begin a fresh page whenever inspiration strikes.')); } $('#lCount').textContent = written + (written === 1 ? ' page' : ' pages') + ' written';
  pageRow.inList = true; setTimeout(() => { pageRow.inList = false; }, 0);
  const fo = f === 'today' ? 'daily' : f, ordered = hasOrder(fo); let g = ''; const pins = applyOrder(fo, keys.filter(k => META.pin[k]));
  const tools = el('div', 'ordbar'); const rb = el('button', 'hchip' + (reorderMode ? ' sel' : ''), reorderMode ? 'Done' : 'Reorder'); rb.onclick = () => { reorderMode = !reorderMode; renderList(); }; tools.append(rb); if (ordered) { const rs = el('button', 'hchip', 'Date Order'); rs.onclick = () => resetOrder(fo); tools.append(rs); } if (keys.length > 1) rows.append(tools);
@@ -7082,7 +7122,7 @@ $('#newBtn').onclick = () => { const now = new Date(), y = now.getFullYear(), f 
  if (f === 'habits') { editHabit(null); return; }
  if (f === 'goals') { addMonths(curKey && /^[yqm]/.test(curKey) ? curKey.slice(1, 5) : y); return; }
  if (COLS[f]) { editItem(f, null); return; }
- if (f === 'dump') { dumpSel = String(new Date().getFullYear()); location.hash = 'f-dump'; return; }
+ if (f === 'dump') { location.hash = 'f-dump'; return; }
  if (f === 'mindset') { newMind(); return; }
  if (f === 'money') { editTx(null, 'expense'); return; }
  if (f === 'timetable') { openTimetable(); return; }
@@ -7134,7 +7174,7 @@ function openPage(key) {
   onThisDay(key).forEach(([k, l]) => { const box = el('div', 'otd'); box.append(el('div', 'h', 'On This Day · ' + l)); box.append(pageRow(k)); sh.append(box); });
  } else sh.append(el('div', 'meta', subOf(key)));
  if (t === 'g') sh.append(mindEntryPanel(key.slice(1, 11)));
- if (t === 'b') { const st = el('div', 'strip'); const nw = el('button', 'hchip add', '+ New Brain Dump'); nw.onclick = newDump; st.append(nw); sh.append(st); }
+ if (t === 'b') { const st = el('div', 'strip'); const nw = el('button', 'hchip add', '+ New Page'); nw.onclick = newDump; st.append(nw); sh.append(st); }
  if (/^[yqm]/.test(t)) { const st = el('div', 'strip'); const am = el('button', 'hchip add', 'Edit Months'); am.onclick = () => addMonths(key.slice(1, 5)); st.append(am); sh.append(st); }
  if (t === 'r') { stars = el('div', 'stars'); sh.append(stars); }
  const paper = el('div', 'paper'); sh.append(paper); $('#scroll').scrollTop = 0;
@@ -7154,13 +7194,13 @@ $('#panelBtn').innerHTML = I.panel; $('#undoBtn').innerHTML = I.undo; $('#redoBt
 const COLL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15.5 10l-2 2 2 2"/></svg>', EXPL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13.5 10l2 2-2 2"/></svg>';
 $('#colBtn').innerHTML = COLL; $('#expBtn').innerHTML = EXPL;
 if (!Prefs.nlv2) { Prefs.noList = false; Prefs.nlv2 = 1; savePrefs(); }
-const FULLF = f => ['home', 'habits', 'morning', 'goalboard', 'goalhub', 'money', 'dump'].includes(f) || (!!COLS[f] && f !== 'events');
+const FULLF = f => ['home', 'habits', 'morning', 'goalboard', 'goalhub', 'money'].includes(f) || (!!COLS[f] && f !== 'events');
 const fullHash = h => /^f-(home|habits|morning|goalboard|goalhub|money)$/.test(h) || (/^c-\w+$/.test(h) && h !== 'c-events');
 function applyCollapse() { if (!Prefs.listMig) { Prefs.listMig = 1; Prefs.noList = true; savePrefs(); } const hab = FULLF(curFolder) && !pad, c = !!Prefs.noList || hab; document.body.classList.toggle('habfull', hab); $('#panelBtn').hidden = hab; $('#app').classList.remove('focus'); $('#app').classList.toggle('nolist', c); $('#expBtn').hidden = true; $('#panelBtn').innerHTML = c ? EXPL : COLL; $('#panelBtn').setAttribute('aria-label', c ? 'Show list' : 'Hide list'); $('#panelBtn').title = c ? 'Show list' : 'Hide list'; setTimeout(() => pad && pad.resize(), 260); }
 $('#colBtn').onclick = () => { Prefs.noList = true; savePrefs(); applyCollapse(); };
 $('#expBtn').onclick = () => { Prefs.noList = false; savePrefs(); applyCollapse(); };
 applyCollapse(); applySideMin();
-$('#panelBtn').onclick = () => { Prefs.noList = !Prefs.noList; savePrefs(); applyCollapse(); };
+$('#panelBtn').onclick = () => { Prefs.noList = !Prefs.noList; if (curFolder === 'dump') Prefs.bdHide = Prefs.noList; savePrefs(); applyCollapse(); };
 $('#undoBtn').onclick = () => pad && pad.doUndo(); $('#redoBtn').onclick = () => pad && pad.doRedo();
 $('#stickyBtn').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v9l-6 6H5a1 1 0 0 1-1-1z"/><path d="M14 20v-5a1 1 0 0 1 1-1h5"/></svg>'; $('#stickyBtn').onclick = () => { if (pad) pad.addSticky(); else toast('Open a page to add a sticky note.'); };
 $('#markBtn').onclick = () => { Prefs.pal = !Prefs.pal; savePrefs(); closeFly(); buildPal(); };
@@ -7191,7 +7231,7 @@ function openSettings() {
  al.append(s1); pin.append(al);
  const so = el('label', 'tg'); so.append(el('span', '', 'Lock When Screen Turns Off')); const sc = el('input'); sc.type = 'checkbox'; sc.checked = Prefs.lockScreenOff !== false; sc.onchange = () => { Prefs.lockScreenOff = sc.checked; savePrefs(); }; so.append(sc); pin.append(so);
  pin.append(el('p', 'hint', 'Idle time counts while the journal is open but untouched, and while it is in the background. After 5 wrong tries, unlocking pauses briefly.'));
- const tps = el('div', 'sec'); tps.innerHTML = '<h3>Planning Templates</h3>'; tps.append(el('p', '', 'Choose the layout new pages start with, or design your own. You can change any page’s template from its ⋯ menu.')); const tpb = el('div', 'btns'); const t1 = el('button', 'btn', 'Daily Pages · ' + (tplById((S.dtpl || {}).d || 'std') || {n:'Classic'}).n); t1.onclick = () => { $('#modal').hidden = true; pickTemplate(null, 'd'); }; const t2 = el('button', 'btn', 'Brain Dumps · ' + (tplById((S.dtpl || {}).b || 'std') || {n:'Classic'}).n); t2.onclick = () => { $('#modal').hidden = true; pickTemplate(null, 'b'); }; tpb.append(t1, t2); tps.append(tpb);
+ const tps = el('div', 'sec'); tps.innerHTML = '<h3>Planning Templates</h3>'; tps.append(el('p', '', 'Choose the layout new pages start with, or design your own. You can change any page’s template from its ⋯ menu.')); const tpb = el('div', 'btns'); const t1 = el('button', 'btn', 'Daily Pages · ' + (tplById((S.dtpl || {}).d || 'std') || {n:'Classic'}).n); t1.onclick = () => { $('#modal').hidden = true; pickTemplate(null, 'd'); }; const t2 = el('button', 'btn', 'Brainstormings · ' + (tplById((S.dtpl || {}).b || 'std') || {n:'Classic'}).n); t2.onclick = () => { $('#modal').hidden = true; pickTemplate(null, 'b'); }; tpb.append(t1, t2); tps.append(tpb);
  const ap = el('div', 'sec'); ap.innerHTML = '<h3>Appearance</h3>';
  const ts = el('select', 'fld'); [['prem', 'Midnight Gold'], ['auto', 'Match Device'], ['light', 'Ivory Gold (Light)'], ['grey', 'Grey (Easy on the Eyes)'], ['dark', 'Dark']].forEach(([v, l]) => { const o = el('option', '', l); o.value = v; if (Prefs.theme === v) o.selected = true; ts.append(o); }); ts.onchange = () => { Prefs.theme = ts.value; savePrefs(); applyTheme(); };
  const tl = el('label', 'tg'); tl.append(el('span', '', 'Theme'), ts); ts.style.width = '160px'; ap.append(tl);
@@ -7201,7 +7241,7 @@ function openSettings() {
  if (HW) { const tg = el('label', 'tg'); tg.append(el('span', '', 'Make Handwriting Searchable')); const c = el('input'); c.type = 'checkbox'; c.checked = !Prefs.noHw; c.onchange = () => { Prefs.noHw = !c.checked; savePrefs(); }; tg.append(c); sr.append(tg); }
  const rm = el('div', 'sec'); if (window.AndroidBridge) { rm.innerHTML = '<h3>Reminders</h3><p>Event reminders arrive as phone notifications, even when Quill is closed. If they don’t appear, allow notifications for Quill in your phone’s Settings.</p>'; } else rm.innerHTML = '<h3>Reminders</h3><p>Event reminders pop up with a gentle chime whenever Quill is open. For reminders when it’s closed, tap the calendar button on an event to add it, with its reminder, to your iPhone or iPad Calendar.</p>'; const rmb = el('button', 'btn', 'Allow Notifications'); rmb.onclick = askNotify; if (!window.AndroidBridge) rm.append(rmb);
  const rs = el('div', 'sec'); rs.innerHTML = '<h3>Sections</h3><p>Rename sections, or hide the ones you don’t use for a calmer sidebar.</p>'; const rsb = el('button', 'btn', 'Manage Sections'); rsb.onclick = () => { $('#modal').hidden = true; setTimeout(renameAll, 50); }; rs.append(rsb);
- const bk = el('div', 'sec'); bk.innerHTML = '<h3>Export & Import</h3><p>Export saves <b>everything</b> in Quill into one file: Manifestation and Brain Dump pages, goals and to-dos, events, habits, trackers, moods, reviews and your settings. Keep it in Files or Google Drive.</p><p>Import brings a file back. Choose <b>Add & Update</b> to merge it with what is here, or <b>Replace Everything</b> to make this device exactly match the file, for example on a new iPad.</p>';
+ const bk = el('div', 'sec'); bk.innerHTML = '<h3>Export & Import</h3><p>Export saves <b>everything</b> in Quill into one file: Manifestation and Brainstorming pages, goals and to-dos, events, habits, trackers, moods, reviews and your settings. Keep it in Files or Google Drive.</p><p>Import brings a file back. Choose <b>Add & Update</b> to merge it with what is here, or <b>Replace Everything</b> to make this device exactly match the file, for example on a new iPad.</p>';
  const bb = el('div', 'btns'); const b3 = el('button', 'btn pri', 'Export All Data'); b3.onclick = backup;
  const fl = el('input'); fl.type = 'file'; fl.accept = '.json,application/json'; fl.hidden = true; fl.onchange = () => { if (fl.files[0]) { $('#modal').hidden = true; restore(fl.files[0]); } };
  const b4 = el('button', 'btn', 'Import Data'); b4.onclick = () => fl.click(); bb.append(b3, b4, fl); bk.append(bb);
@@ -7214,6 +7254,40 @@ function openSettings() {
 }
 
 /* ---------- Backup ---------- */
+/* Merge import: adds entries without replacing what is already on the device (used by a file with merge:1 and by data packed into a personal build) */
+async function qNoSamples() {
+ Prefs.smp = Object.assign({}, Prefs.smp || {}); Object.keys(SMP).concat(['money']).forEach(k => { Prefs.smp[k] = 5; }); Prefs.kbSmp = 1; Prefs.demoSeed = 1; Prefs.mpSeed = 2; savePrefs();
+ for (const k of Object.keys(SMP)) { const it = await colItems(k); if (it.some(x => x.sample)) { COLDATA[k] = it.filter(x => !x.sample); await saveCol(k); } }
+ try { const M = await money(); if (M.tx.some(x => x.sample)) { M.tx = M.tx.filter(x => !x.sample); await saveMoney(); } } catch (e) {}
+ await kbLoad(); KB.cards = KB.cards.filter(c => !c.smp && !c.demo); await kbSave();
+ try { await removeDemo(); } catch (e) {} Prefs.demoGone = 1; savePrefs();
+}
+async function qMergeImport(j, quiet) {
+ const D = j.docs || {}, byId = (a, b, k) => { const m = new Map((a || []).map(x => [x[k || 'id'], x])); (b || []).forEach(x => { if (!m.has(x[k || 'id'])) m.set(x[k || 'id'], x); }); return [...m.values()]; };
+ const empty = v => !v || v.sample || (Array.isArray(v.s) ? !v.s.length : !Object.keys(v).filter(k => k[0] !== '_').length);
+ let n = 0; if (!quiet) toast('Adding your entries…');
+ const REP = new Set(), DROP = []; for (const id of (j.replaceText || [])) { const cur = await Store.get(id); const textOnly = cur && Array.isArray(cur.s) && cur.s.length && cur.s.every(x => x.t === 'text'); if (!textOnly) continue; if (D[id]) { const nv = JSON.parse(JSON.stringify(D[id])); await Store.set(id, nv); REP.add(id); n++; } else { await Store.set(id, {s:[], bg:cur.bg || 'notes'}); DROP.push(id.slice(3)); } }
+ for (const id of Object.keys(D)) { const nv = JSON.parse(JSON.stringify(D[id])); delete nv._id; delete nv._u; const cur = await Store.get(id); let out = nv;
+  if (cur && !empty(cur)) {
+   if (id === 'kanban') out = {cards:byId(cur.cards, nv.cards)};
+   else if (/^col_/.test(id)) out = {items:byId(cur.items, nv.items)};
+   else if (/^(mp|bd)_idx$/.test(id) || /^mind_/.test(id)) { const d = Object.assign({}, cur.d || {}); Object.entries(nv.d || {}).forEach(([k, v]) => { if (!d[k] || d[k].smp) d[k] = v; else if (/^mind_/.test(id) && v && v.hw && !d[k].hw) d[k] = Object.assign({}, d[k], {hw:v.hw}); }); out = {d}; }
+   else if (id === 'bd_pages') out = {list:byId(cur.list, nv.list), nm:Object.assign({}, nv.nm || {}, cur.nm || {})};
+   else if (/^rv_/.test(id)) { const a = (cur.t || '').trim(), b = (nv.t || '').trim(); if (b && !a.includes(b)) out = {t:a ? a + '\n\n' + b : b}; else continue; }
+   else continue; }
+  const cl = Object.assign({}, out); delete cl._id; delete cl._u; await Store.set(id, cl); n++; }
+ if (REP.size || DROP.length) { const ix = await Store.get('mp_idx'); if (ix && ix.d) { const d = Object.assign({}, ix.d); DROP.forEach(ds => delete d[ds]); REP.forEach(id => { const ds = id.slice(3); if (D.mp_idx && D.mp_idx.d && D.mp_idx.d[ds]) d[ds] = D.mp_idx.d[ds]; }); const c2 = {d}; await Store.set('mp_idx', c2); }
+  const byM = {}; DROP.forEach(ds => (byM[ds.slice(0, 7)] = byM[ds.slice(0, 7)] || []).push(ds.slice(8))); for (const m of Object.keys(byM)) { const v = await Store.get('mind_' + m); if (!v || !v.d) continue; const d = Object.assign({}, v.d); byM[m].forEach(k => { if (d[k]) { const e = Object.assign({}, d[k]); delete e.hw; if (!(e.a || '').trim() && !(e.g || []).length && !(e.v || '').trim() && !(e.m || '').trim()) delete d[k]; else d[k] = e; } }); await Store.set('mind_' + m, {d}); } }
+ for (const k in COLDATA) delete COLDATA[k]; for (const k in MPIDX) delete MPIDX[k]; for (const k in MIND) delete MIND[k]; KB = null; BDM = null; try { Store.mem.clear(); } catch (e) {}
+ if (j.noSamples) await qNoSamples();
+ return n;
+}
+async function qPackedData2() { const el0 = document.getElementById('qpdata2'); if (!el0 || typeof DecompressionStream === 'undefined') return; const pid = el0.dataset.pid; if (!pid || Prefs.pd2Done === pid) return;
+ toast('Adding your 2025 notes…', 8000); let j; try { const bin = Uint8Array.from(atob(el0.textContent.trim()), c => c.charCodeAt(0)); const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); j = JSON.parse(txt); } catch (e) { return; }
+ if (!j || !j.docs) return; const n = await qMergeImport(j, true); Prefs.pd2Done = pid; if (!Prefs.notesPaper) { Prefs.fn = Object.assign({}, Prefs.fn || {}, {paper:'notes'}); Prefs.notesPaper = 1; } savePrefs(); toast('Your 2025 notes are ready (' + n + ' items added).', 3500); setTimeout(() => location.reload(), 900); return true; }
+async function qPackedData() { const el0 = document.getElementById('qpdata'); if (!el0) return; let j; try { j = JSON.parse(el0.textContent); } catch (e) { return; } if (!j || !j.docs || Prefs.pdDone === j.pid) return;
+ if (j.noSamples) { Prefs.smp = Object.assign({}, Prefs.smp || {}); Object.keys(SMP).concat(['money']).forEach(k => { Prefs.smp[k] = 5; }); Prefs.kbSmp = 1; Prefs.demoSeed = 1; Prefs.mpSeed = 2; savePrefs(); }
+ const n = await qMergeImport(j, true); Prefs.pdDone = j.pid; savePrefs(); toast('Your entries are ready (' + n + ' items added).', 3500); setTimeout(() => location.reload(), 900); return true; }
 async function backup() {
  const dl = window.claude ? await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 4000))]) : null;
  try {
@@ -7230,6 +7304,7 @@ async function backup() {
 async function restore(file) {
  let j; try { j = JSON.parse(await file.text()); } catch (e) { toast('That file is not a Quill backup.'); return; }
  if (!j || j.app !== 'daybook' || !j.docs) { toast('That file is not a Quill backup.'); return; }
+ if (j.merge) { if (!await dialog('Add These Entries?', 'This file adds ' + Object.keys(j.docs).length + ' items to Quill. Nothing already here is replaced.', [{t:'Cancel', v:0}, {t:'Add Entries', v:1, cls:'pri'}])) return; if (pad) { pad.destroy(); pad = null; } if (typeof MP !== 'undefined' && MP.flush) { try { await MP.flush(); } catch (e) {} MP.flush = null; } const n = await qMergeImport(j); toast('Added ' + n + ' items. Reopening Quill…', 2500); setTimeout(() => location.reload(), 1200); return; }
  const ids = Object.keys(j.docs).filter(k => k !== 'index');
  const mode = await dialog('Import This Backup?', `Exported ${(d => d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear())(new Date(j.exported))} with ${ids.length} saved items. Add & Update merges it with what is here. Replace Everything makes this device exactly match the backup.`, [{t:'Cancel', v:0}, {t:'Replace Everything', v:2, cls:'dng'}, {t:'Add & Update', v:1, cls:'pri'}]);
  if (!mode) return;
@@ -7424,7 +7499,7 @@ addEventListener('pagehide', flushAll);
 
 /* ---------- Router ---------- */
 function route() {
- const h = (location.hash || '').slice(1); let m;
+ const h = (location.hash || '').slice(1); let m; try { document.querySelectorAll('.mp-sb').forEach(x => x.remove()); const s9 = $('#scroll'); if (s9) s9.scrollTop = 0; } catch (e) {}
  setTimeout(() => { try { renderSide(); } catch (e) {} }, 0);
  if (!fullHash(h)) document.body.classList.remove('habfull');
  if (RIT && h !== RIT.key && h !== 'f-morning') RIT = null;
@@ -7435,7 +7510,7 @@ function route() {
  if (h === 'f-progress') { location.replace('#f-morning'); return; }
  if (h === 'f-calendar') { location.replace('#f-habits'); return; }
  if (h === 'f-mindset') { if (curFolder !== 'mindset') { Prefs.noList = true; savePrefs(); } curFolder = 'mindset'; openMindset(); setPane('ed'); applyCollapse(); renderSide(); return; }
- if (h === 'f-dump') { if (curFolder !== 'dump') { Prefs.noList = true; savePrefs(); } curFolder = 'dump'; openDump(); setPane('ed'); applyCollapse(); renderSide(); return; }
+ if (h === 'f-dump') { if (curFolder !== 'dump') { Prefs.noList = !!Prefs.bdHide; savePrefs(); } curFolder = 'dump'; openDump(); setPane('ed'); applyCollapse(); renderSide(); return; }
  if (h === 'f-home') { curFolder = 'home'; openHome(); setPane('ed'); applyCollapse(); return; }
  if (h === 'f-goalhub') { location.replace('#f-goalboard'); return; }
  if (h === 'f-goalboard') { curFolder = 'goalboard'; openBoard(); setPane('ed'); applyCollapse(); return; }
@@ -7566,6 +7641,8 @@ window.aurumSync = (ev, p) => { try {
  S = Object.assign({}, await Store.get('settings') || {}); delete S._id; delete S._u;
  const sd = await Store.get('search'); if (sd && sd.p) SEARCH = Object.assign({}, sd.p);
  const ix = await Store.get('index'); if (ix && ix.p) INDEX = Object.assign({}, ix.p); else await rebuildIndex(false);
+ try { if (!(await qPackedData())) await qPackedData2(); } catch (e) {}
+ try { await mpIdx('dump'); } catch (e) {}
  await habits();
  const gp = await Store.get('goalplan'); if (gp) PLAN = {y:Object.assign({}, gp.y || {}), n:Object.assign({}, gp.n || {})};
  await loadMeta();
