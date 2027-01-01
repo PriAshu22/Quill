@@ -2877,12 +2877,12 @@ function sortVal(key) { const v = key.slice(1); if (key[0] === 'b') return v; if
 
 /* ---------- Prefs (this device) ---------- */
 const Prefs = Object.assign({pencilOnly:false, pencilSeen:false, autoLock:1, tool:'pen', pal:true, theme:'auto', noHw:false,
- tools:{pen:{c:'#1c1c1e', s:2.4}, pencil:{c:'#48484a', s:2}, marker:{c:'#ffd60a', s:6}, text:{c:'#1c1c1e', s:28}, tape:{c:'#ffadc4', s:36}}, favs:[]}, (() => { try { return JSON.parse(localStorage.getItem('dbk:prefs2') || '{}'); } catch (e) { return {}; } })());
+ tools:{pen:{c:'#1c1c1e', s:2.4}, pencil:{c:'#48484a', s:2}, marker:{c:'#ffd60a', s:6}, text:{c:'#1c1c1e', s:28}, tape:{c:'#ffadc4', s:36}}, favs:[]}, (() => { try { return JSON.parse(localStorage.getItem('qw:prefs2') || '{}'); } catch (e) { return {}; } })());
 if (!Prefs.tools.text) Prefs.tools.text = {c:'#1c1c1e', s:28};
 if (!Prefs.tools.tape) Prefs.tools.tape = {c:'#ffadc4', s:36};
-if (!Prefs.premV) { Prefs.premV = 1; Prefs.theme = 'prem'; try { localStorage.setItem('dbk:prefs2', JSON.stringify(Prefs)); } catch (e) {} }
+if (!Prefs.premV) { Prefs.premV = 1; Prefs.theme = 'prem'; try { localStorage.setItem('qw:prefs2', JSON.stringify(Prefs)); } catch (e) {} }
 if (!Prefs.favs) Prefs.favs = [];
-const savePrefs = () => { try { localStorage.setItem('dbk:prefs2', JSON.stringify(Prefs)); } catch (e) {} };
+const savePrefs = () => { try { localStorage.setItem('qw:prefs2', JSON.stringify(Prefs)); } catch (e) {} };
 
 /* ---------- UI helpers ---------- */
 let toastT;
@@ -2940,7 +2940,7 @@ function toggleTheme() { const o = ['prem', 'light', 'grey', 'dark'], n = o[(o.i
 /* ---------- Device storage (IndexedDB) ---------- */
 const IDB = {
  db:null,
- open() { if (this.db) return Promise.resolve(true); return new Promise(res => { try { const r = indexedDB.open('daybook', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => { this.db = r.result; res(true); }; r.onerror = () => res(false); } catch (e) { res(false); } }); },
+ open() { if (this.db) return Promise.resolve(true); return new Promise(res => { try { const r = indexedDB.open('quill-web', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => { this.db = r.result; res(true); }; r.onerror = () => res(false); } catch (e) { res(false); } }); },
  get(k) { return new Promise(res => { try { const q = this.db.transaction('docs', 'readonly').objectStore('docs').get(k); q.onsuccess = () => res(q.result == null ? null : q.result); q.onerror = () => res(null); } catch (e) { res(null); } }); },
  put(k, v) { return new Promise((res, rej) => { try { const t = this.db.transaction('docs', 'readwrite'); t.objectStore('docs').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); } catch (e) { rej(e); } }); },
  all() { return new Promise(res => { const out = {}; try { const q = this.db.transaction('docs', 'readonly').objectStore('docs').openCursor(); q.onsuccess = () => { const c = q.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; q.onerror = () => res(out); } catch (e) { res(out); } }); }
@@ -2948,7 +2948,7 @@ const IDB = {
 async function goLocal() {
  Store.db = null; const ok = await IDB.open();
  if (ok) {
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('dbk:d:')) { const id = k.slice(6); if (await IDB.get(id) == null) await IDB.put(id, JSON.parse(localStorage.getItem(k))); } } } catch (e) {}
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('qw:d:')) { const id = k.slice(6); if (await IDB.get(id) == null) await IDB.put(id, JSON.parse(localStorage.getItem(k))); } } } catch (e) {}
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
  }
  setSync('local');
@@ -2958,8 +2958,8 @@ async function goLocal() {
 const Store = {
  db:null, uid:null, mem:new Map(), q:new Map(), errs:new Set(),
  path(id) { return 'data/users/' + this.uid + '/' + id; },
- cget(id) { try { const v = localStorage.getItem('dbk:d:' + id); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
- cset(id, v) { try { if (v == null) localStorage.removeItem('dbk:d:' + id); else localStorage.setItem('dbk:d:' + id, JSON.stringify(v)); } catch (e) {} },
+ cget(id) { try { const v = localStorage.getItem('qw:d:' + id); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+ cset(id, v) { try { if (v == null) localStorage.removeItem('qw:d:' + id); else localStorage.setItem('qw:d:' + id, JSON.stringify(v)); } catch (e) {} },
  async get(id) {
   if (this.mem.has(id)) return this.mem.get(id);
   let v = null;
@@ -2993,7 +2993,7 @@ const Store = {
   const out = {};
   if (this.db) { const qs = await this.db.collection('data/users/' + this.uid).get(); for (const d of qs.docs) { const v = d.data(); const id = d.id || v._id; if (id) out[id] = v; } }
   else if (IDB.db) Object.assign(out, await IDB.all());
-  else { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('dbk:d:')) out[k.slice(6)] = JSON.parse(localStorage.getItem(k)); } } catch (e) {} }
+  else { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('qw:d:')) out[k.slice(6)] = JSON.parse(localStorage.getItem(k)); } } catch (e) {} }
   return out;
  },
  forget(id) { this.mem.delete(id); }
@@ -3362,7 +3362,7 @@ class Pad {
   const cv = this.cv;
   cv.addEventListener('pointerdown', e => this.down(e)); cv.addEventListener('pointermove', e => this.move(e));
   cv.addEventListener('pointerup', e => this.up(e)); cv.addEventListener('pointercancel', e => this.up(e));
-  const stop = e => { if (e.touches && [...e.touches].some(t => t.touchType === 'stylus')) e.preventDefault(); };
+  const stop = e => { if (e.touches && ([...e.touches].some(t => t.touchType === 'stylus') || this.pid != null || Date.now() - window.qLastPen < 800) && e.cancelable) e.preventDefault(); };
   cv.addEventListener('touchstart', stop, {passive:false}); cv.addEventListener('touchmove', stop, {passive:false});
   if (data && data.migrated) this.changed();
  }
@@ -3438,17 +3438,18 @@ class Pad {
   }
  }
  schedule() { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.paint(); }); }
- pt(e) { const r = this.cv.getBoundingClientRect(); let p = e.pressure; if (e.pointerType !== 'pen' || !p) p = .5; return [(e.clientX - r.left) / this.k, (e.clientY - r.top) / this.k, p]; }
+ pt(e) { const r = (this.pid != null && this.rc) || this.cv.getBoundingClientRect(); let p = e.pressure; if (e.pointerType !== 'pen' || !p) p = .5; return [(e.clientX - r.left) / this.k, (e.clientY - r.top) / this.k, p]; }
  down(e) {
   if (e.button > 0) return; hidePop(); closeFly();
   if (this.ed) { e.preventDefault(); this.commitText(); return; }
-  if (e.pointerType === 'pen' && !Prefs.pencilSeen) { Prefs.pencilSeen = true; Prefs.pencilOnly = true; savePrefs(); applyPencilMode(); toast('Apple Pencil detected. Your fingers will now scroll; change this any time in More (…).', 4200); }
+  if (e.pointerType === 'pen') { window.qLastPen = Date.now(); if (!Prefs.pencilOnly) { const first = !Prefs.pencilSeen; Prefs.pencilSeen = true; Prefs.pencilOnly = true; savePrefs(); applyPencilMode(); if (first) toast('Apple Pencil detected. Only the pencil writes now; your finger and palm just scroll.', 4200); } if (this.pid != null && this.pidT !== 'pen') { this.pid = null; this.cur = null; this.lasso = null; this.drag = null; this.erasing = null; this.paint(); } }
+  else if (qPalm(e)) return;
   const t = Prefs.tool;
   if (e.pointerType === 'touch' && Prefs.pencilOnly && t !== 'text') return;
   if (this.pid != null) return;
   e.preventDefault(); const p = this.pt(e);
   if (t === 'text') { const hit = [...this.strokes].reverse().find(s => s.t === 'x' && inRect(s, p[0], p[1], 6)); this.openText(hit, p); return; }
-  this.cv.setPointerCapture(e.pointerId); this.pid = e.pointerId; this.start = p;
+  this.cv.setPointerCapture(e.pointerId); this.pid = e.pointerId; this.pidT = e.pointerType; this.rc = this.cv.getBoundingClientRect(); this.start = p;
   if (t === 'lasso') {
    const b = this.sel && this.sel.box;
    if (b && p[0] >= b.x0 && p[0] <= b.x1 && p[1] >= b.y0 && p[1] <= b.y1) { this.drag = {sx:p[0], sy:p[1], dx:0, dy:0}; this.renderBase(); this.paint(); return; }
@@ -3463,6 +3464,7 @@ class Pad {
   this.schedule();
  }
  move(e) {
+  if (e.pointerType === 'pen') window.qLastPen = Date.now();
   if (e.pointerId !== this.pid) return;
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; const list = evs.length ? evs : [e];
   for (const ev of list) {
@@ -3477,6 +3479,7 @@ class Pad {
   this.schedule();
  }
  up(e) {
+  if (e.pointerType === 'pen') window.qLastPen = Date.now();
   if (e.pointerId !== this.pid) return; this.pid = null;
   clearTimeout(this.holdT);
   if (this.cur && this.cur.t === 'k') { const c = this.cur; this.cur = null; const L = Math.hypot(c.pts[1][0] - c.pts[0][0], c.pts[1][1] - c.pts[0][1]); if (L < 12) { if (!this.tapTape(c.pts[0])) this.paint(); return; } this.push(); this.strokes = this.strokes.concat([c]); this.grow(); this.renderBase(); this.paint(); this.changed(); return; }
@@ -3795,9 +3798,9 @@ function paintClock() {
 function daysLeft(n) { const dim = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(), y0 = new Date(n.getFullYear(), 0, 1), y1 = new Date(n.getFullYear() + 1, 0, 1), diy = Math.round((y1 - y0) / 864e5), doy = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - y0) / 864e5) + 1; return {m:dim - n.getDate() + 1, y:diy - doy + 1, mp:Math.round(n.getDate() / dim * 100), yp:Math.round(doy / diy * 100)}; }
 
 /* ---------- Pomodoro ---------- */
-const P = Object.assign({mode:'focus', snd:'calm', len:{focus:25, short:5, long:15}, endAt:0, left:25 * 60, running:false, cycles:0}, (() => { try { return JSON.parse(localStorage.getItem('dbk:pomo') || '{}'); } catch (e) { return {}; } })());
+const P = Object.assign({mode:'focus', snd:'calm', len:{focus:25, short:5, long:15}, endAt:0, left:25 * 60, running:false, cycles:0}, (() => { try { return JSON.parse(localStorage.getItem('qw:pomo') || '{}'); } catch (e) { return {}; } })());
 if (['rain', 'brown', 'waves'].includes(P.snd)) P.snd = 'calm';
-const savePomo = () => { try { localStorage.setItem('dbk:pomo', JSON.stringify(P)); } catch (e) {} };
+const savePomo = () => { try { localStorage.setItem('qw:pomo', JSON.stringify(P)); } catch (e) {} };
 let audio = null;
 const fmt = s => p2(Math.floor(s / 60)) + ':' + p2(s % 60);
 function pomoLeft() { return P.running ? Math.max(0, Math.ceil((P.endAt - Date.now()) / 1000)) : P.left; }
@@ -3946,14 +3949,14 @@ async function renderFocus() {
  if (log.length) { const ul = el('div', 'flog'); log.slice(-4).reverse().forEach(x => { const r = el('div'); r.append(el('span', '', new Date(x.at).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit', hour12:true})), el('b', '', x.n || 'Focus session')); ul.append(r); }); st.append(ul); }
  focusTick();
 }
-function rememberTask(t) { try { const a = JSON.parse(localStorage.getItem('dbk:tasks') || '[]').filter(x => x !== t); a.unshift(t); localStorage.setItem('dbk:tasks', JSON.stringify(a.slice(0, 60))); } catch (e) {} }
+function rememberTask(t) { try { const a = JSON.parse(localStorage.getItem('qw:tasks') || '[]').filter(x => x !== t); a.unshift(t); localStorage.setItem('qw:tasks', JSON.stringify(a.slice(0, 60))); } catch (e) {} }
 /* ---------- Autosuggest from past entries ---------- */
 function typedLines(filter) { const out = []; for (const k in SEARCH) { if (filter && !filter(k)) continue; const s2 = SEARCH[k]; [s2.t, s2.n].forEach(x => { if (x) x.split(/\n+/).forEach(l => { l = l.trim(); if (l.length >= 3 && l.length <= 90) out.push(l); }); }); } return out; }
 function suggestPool(kind) {
  let a = [];
  if (kind === 'goal') a = (KB ? KB.cards.map(c => c.t) : []).concat(typedLines(k => /^[yqmv]/.test(k)));
  else if (kind === 'step') a = KB ? KB.cards.flatMap(c => (c.steps || []).map(x => x.t)) : [];
- else if (kind === 'task') { try { a = JSON.parse(localStorage.getItem('dbk:tasks') || '[]'); } catch (e) {} a = a.concat(KB ? KB.cards.filter(c => c.col !== 'done').flatMap(c => [c.t].concat((c.steps || []).filter(x => !x.d).map(x => x.t))) : []).concat(typedLines(k => k[0] === 'd')); }
+ else if (kind === 'task') { try { a = JSON.parse(localStorage.getItem('qw:tasks') || '[]'); } catch (e) {} a = a.concat(KB ? KB.cards.filter(c => c.col !== 'done').flatMap(c => [c.t].concat((c.steps || []).filter(x => !x.d).map(x => x.t))) : []).concat(typedLines(k => k[0] === 'd')); }
  else if (kind === 'habit') a = (HAB ? HAB.list.map(h => h.n) : []).concat(['Drink 8 Glasses of Water', 'Morning Walk', 'Journal', 'Stretch for 10 Minutes', 'No Sugar', 'Sleep by 11 PM', 'Gratitude', 'Cold Shower', 'Deep Work', 'Read 20 Pages', 'No Phone After 10 PM', 'Take Vitamins']);
  else if (kind === 'note') { for (const m in DD) for (const k in DD[m].d) if (DD[m].d[k].n) a.push(...DD[m].d[k].n.split(/\n+/)); a = a.concat(typedLines(k => k[0] === 'd')); }
  else if (kind === 'text') a = typedLines();
@@ -4084,14 +4087,14 @@ const SMP = {
   {title:'Public Speaking', kind:'Skill', where:'Toastmasters', cat:'Career', status:'want'},
   {title:'Spanish A1', kind:'Course', where:'Duolingo', cat:'Language', status:'want'}]
 };
-async function seedSamples(ck) {
+async function seedSamples(ck) { return;
  if (!SMP[ck]) return; const P = Prefs.smp || {}; if (P[ck] === 5) return;
  Prefs.smp = Object.assign({}, P, {[ck]:5}); savePrefs();
  const items = await colItems(ck), have = new Set(items.map(x => (x.title || '').toLowerCase()));
  const add = SMP[ck].filter(x => !have.has(x.title.toLowerCase())).map((x, i) => Object.assign({id:'smp' + ck + i + Date.now().toString(36), created:Date.now(), updated:Date.now(), sample:1}, relObj(x)));
  if (!add.length) return; COLDATA[ck] = items.concat(add); await saveCol(ck); setTimeout(renderSide, 50);
 }
-async function seedMoney() {
+async function seedMoney() { return;
  const P = Prefs.smp || {}; if (P.money === 5) return; Prefs.smp = Object.assign({}, P, {money:5}); savePrefs();
  const M = await money(), mine = M.tx.filter(x => !x.sample);
  const T = (id, type, a, c, d, n, m) => { d = relD(d); if (/^December /.test(n)) n = MON[pYmd(d).getMonth()] + n.slice(8); return {id:'smpm' + id, type, a, c, d, n, m, sample:1}; };
@@ -4247,7 +4250,7 @@ const KB_H = [['day', 'Day'], ['5y', '5 Years'], ['year', 'Year'], ['quarter', '
 const KB_CAT = [['health', 'Health', '#30b85b'], ['wealth', 'Wealth', '#d4a017'], ['career', 'Career', '#0a84ff'], ['relation', 'Relationships', '#ff6b8b'], ['growth', 'Personal Growth', '#8e6fd6'], ['learning', 'Learning', '#1f9d8f'], ['spirit', 'Spiritual', '#ff9f0a'], ['fun', 'Fun & Travel', '#5ac8fa']];
 let KB = null, kbFilter = 'all';
 async function kbLoad() { if (!KB) { const v = await Store.get('kanban'); KB = {cards:(v && v.cards || []).map(c => Object.assign({}, c))};
- if (!KB.cards.length && !Prefs.kbSmp) { Prefs.kbSmp = 1; savePrefs(); const mk = (t, h, cat, col, due, steps, start) => ({id:'gs' + Math.random().toString(36).slice(2, 8), t, h, cat, col, due:relD(due), start:start ? relD(start) : '', notes:'', steps:steps.map((x, i) => ({t:x, d:i === 0 && col !== 'todo'})), at:Date.now(), smp:1});
+ if (false) { Prefs.kbSmp = 1; savePrefs(); const mk = (t, h, cat, col, due, steps, start) => ({id:'gs' + Math.random().toString(36).slice(2, 8), t, h, cat, col, due:relD(due), start:start ? relD(start) : '', notes:'', steps:steps.map((x, i) => ({t:x, d:i === 0 && col !== 'todo'})), at:Date.now(), smp:1});
   KB.cards = [mk('Financial freedom: ₹1 crore portfolio', '5y', 'wealth', 'doing', '2031-12-31', ['Invest 30% of income', 'Review portfolio every quarter']),
    mk('Run a half marathon', 'year', 'health', 'todo', '2027-11-30', ['Run 3 times a week', 'Finish a 10K', 'Register for the race']),
    mk('Finish an online course in investing', 'quarter', 'learning', 'todo', '2027-03-31', ['Choose a course', 'Study 4 hours a week']),
@@ -4463,6 +4466,7 @@ const INK_COLS = [['', 'Ink'], ['#2f6fdf', 'Blue'], ['#d94a4a', 'Red'], ['#1f9d5
 const inkW = (st, pr) => st.t === 'pencil' ? st.w * (.7 + .5 * pr) : st.w * (.55 + .9 * pr);
 const INK_TOOLS = {pen:{w:2.4, a:1, k:1.6}, pencil:{w:1.4, a:.8, k:.6}, marker:{w:9, a:.35, k:0}};
 const INK_IC = {"pen": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20l4-1 11-11-3-3L5 16l-1 4z\"/><path d=\"M14 6l3 3\"/></svg>", "pencil": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19l2-6 9-9 4 4-9 9-6 2z\"/><path d=\"M7 13l4 4M5 19l2-.6\"/></svg>", "marker": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 15l-3 3h-3l2-2v-3l8-8 4 4z\"/><path d=\"M13 7l4 4M3 21h18\"/></svg>", "eraser": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 3l5 5-11 11H5l-2-2z\"/><path d=\"M9.5 8.5l5 5M10 19h11\"/></svg>", "undo": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 14L4 9l5-5\"/><path d=\"M4 9h11a5 5 0 0 1 0 10h-3\"/></svg>", "redo": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14l5-5-5-5\"/><path d=\"M20 9H9a5 5 0 0 0 0 10h3\"/></svg>", "clear": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13\"/></svg>"};
+window.qLastPen = window.qLastPen || 0; const qPalm = e => e.pointerType === 'touch' && (Date.now() - window.qLastPen < 1500 || (e.width || 0) > 44);
 function inkPad(title, opt) { opt = opt || {}; return new Promise(async resolve => {
  const box = el('div', 'inkp'), wrap = el('div', 'inkw'), cv = el('canvas', 'inkc'), hint = el('p', 'inkh', Prefs.pencilOnly ? 'Write with Apple Pencil' : 'Write with Apple Pencil or your finger'); wrap.append(cv, hint);
  const PT = ['pen', 'pencil', 'marker']; let tool = PT.includes(Prefs.tool) || Prefs.tool === 'eraser' ? Prefs.tool : 'pen';
@@ -4495,7 +4499,7 @@ function inkPad(title, opt) { opt = opt || {}; return new Promise(async resolve 
   g.globalAlpha = 1; };
  const redraw = () => { if (!ctx) return; ctx.clearRect(0, 0, cv.width, cv.height); const a = ink(); strokes.concat(cur && cur.t !== 'eraser' ? [cur] : []).forEach(st => drawSt(ctx, st, a)); hint.hidden = !!strokes.length || !!cur; upH(); };
  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, Date.now() - t0, e.pressure || .5]; };
- const okPtr = e => !(Prefs.pencilOnly && e.pointerType === 'touch');
+ const okPtr = e => { if (e.pointerType === 'pen') window.qLastPen = Date.now(); return !(Prefs.pencilOnly && e.pointerType === 'touch') && !qPalm(e); };
  const eraseAt = (x, y) => { const R2 = 12 * 12; const keep = strokes.filter(st => !st.p.some(p => (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y) < R2)); if (keep.length !== strokes.length) { if (!erasedNow) { hist.push(strokes.slice()); fut.length = 0; erasedNow = true; } strokes = keep; redraw(); } };
  cv.addEventListener('pointerdown', e => { if (!okPtr(e)) return; e.preventDefault(); setp.hidden = true; cv.setPointerCapture(e.pointerId); const p = pt(e); if (tool === 'eraser') { cur = {t:'eraser', p:[p]}; erasedNow = false; eraseAt(p[0], p[1]); return; } const T = TS(tool); cur = {t:tool, c:lum(T.c) < 0.3 ? '' : T.c, s:1, w:T.s, p:[p]}; redraw(); });
  cv.addEventListener('pointermove', e => { if (!cur || !okPtr(e)) return; e.preventDefault(); (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(x => { const p = pt(x); if (cur.t === 'eraser') eraseAt(p[0], p[1]); else cur.p.push(p); }); if (cur.t !== 'eraser') redraw(); });
@@ -4577,7 +4581,7 @@ function kbDayPanel(host, d, opts) {
  if (opts.compact && opts.link !== false) { const lk = el('button', 'kbdlink', 'Open day view →'); lk.onclick = () => { kbFilter = 'day'; kbDay = d; Prefs.kbView = 'board'; savePrefs(); location.hash === '#f-goalboard' ? openBoard() : (location.hash = '#f-goalboard'); }; host.append(lk); }
 }
 /* ---------- Sample days (removable) so the calendars look real ---------- */
-async function seedDemo() {
+async function seedDemo() { return;
  if (Prefs.demoSeed) return; Prefs.demoSeed = 1; savePrefs();
  const t = new Date(), D = k => { const d = new Date(t); d.setDate(d.getDate() + k); return ymd(d); };
  const AFF = ['I am calm, confident and focused.\nI attract abundance and opportunities.', 'I am healthy, strong and full of energy.\nEvery day I move closer to my goals.', 'I am disciplined and consistent.\nI see myself crossing the half-marathon finish line, proud and happy.', 'Money flows to me easily.\nI am grateful that my portfolio is growing every month.', 'I choose peace over worry.\nI picture a calm morning, a clear plan and a productive day.'];
@@ -4603,7 +4607,7 @@ async function removeDemo() {
  { const tk = await colItems('tasks'); COLDATA.tasks = tk.filter(x => !x.sample); await saveCol('tasks'); }
  Prefs.mindStart = null; Prefs.demoGone = 1; savePrefs(); toast('Sample days removed.');
 }
-function demoBanner(host, redraw) { if (Prefs.demoGone) return; const b = el('div', 'smpbar'); b.append(el('span', '', 'Sample days are shown so you can see how it looks.')); const r = el('button', 'hchip', 'Remove Samples'); r.onclick = async () => { await removeDemo(); redraw(); }; b.append(r); host.append(b); }
+function demoBanner(host, redraw) { return; const b = el('div', 'smpbar'); b.append(el('span', '', 'Sample days are shown so you can see how it looks.')); const r = el('button', 'hchip', 'Remove Samples'); r.onclick = async () => { await removeDemo(); redraw(); }; b.append(r); host.append(b); }
 /* ---------- Mindset: affirmations, gratitude, visualization, manifestation ---------- */
 const MIND_P = [['a', 'Affirmations & Vision'], ['g', 'Gratitude']];
 const mindDone = e => { const h = !!(e && e.hw); return [h || !!((e.a || '') + (e.v || '') + (e.m || '')).trim(), h || (e.g || []).some(x => (x || '').trim())]; };
@@ -4747,7 +4751,7 @@ function mpFakeLine(line, seed, col, w) { let r = seed; const rnd = () => { r = 
    cx += a * Math.PI * 2; }
   out.push({t:'pen', k:'fountain', c:col, w, p:P.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, Math.round(p[2] * 100) / 100])}); x = cx + 20 + rnd() * 12; }
  return out; }
-async function mpSeedDemo() {
+async function mpSeedDemo() { return;
  if (Prefs.demoGone || Prefs.mpSeed === 2) return; if (Prefs.mpSeed === 1) { for (const ds of (Prefs.mpSamples || [])) { const v = await Store.get('mp_' + ds); if (v && v.sample) { const ix0 = await mpIdx(); delete ix0[ds]; } } } Prefs.mpSeed = 2; const list = []; const t = new Date();
  for (let i = 1; i <= 14; i++) { if (i === 4 || i === 9) continue; const d = new Date(t); d.setDate(d.getDate() - i); const ds = ymd(d), ix = await mpIdx(); if (ix[ds]) continue;
   const S = []; const n = 3 + (i % 4); S.push(...mpFakeLine(1, i * 7 + 1, '#3e63dd', 3.6)); for (let l = 2; l <= n + 1; l++) S.push(...mpFakeLine(l, i * 31 + l, '#1c1c1e', 2.8));
@@ -5070,7 +5074,7 @@ async function openHw(MODE) {
   if (it) { it.hide = true; render(); F.text.font = it.f || 'sans'; F.text.bold = !!it.b; F.text.it = !!it.i; F.text.ul = !!it.u; const wi = F.text.ws.indexOf(it.w); if (wi >= 0) F.text.wi = wi; else F.text.ws[F.text.wi] = it.w; const ci = F.text.cols.indexOf(it.c); if (ci >= 0) F.text.ci = ci; else F.text.cols[F.text.ci] = it.c; } tx.restyle(); tbar(); paintBar(); ta.oninput = () => tx && tx.restyle(); ta.onblur = () => setTimeout(() => { if (tx && tx.ta === ta && !paper.querySelector('.mp-tfb:hover') && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.mp-tfb,.fn-pop'))) commitText(); }, 250); ta.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); ta.blur(); } }); try { ta.focus({preventScroll:true}); } catch (e) { ta.focus(); } setTimeout(() => { if (document.activeElement !== ta) ta.focus(); }, 60); };
  const finishShape = () => { if (!cur || cur.t === 'hl') return; const T = curT(); if (!T.shape) return; const sp = fnShape(cur.p); if (sp) { cur.p = sp; cur.shape = 1; render(); } };
  cv.addEventListener('pointerdown', e => {
-  cvR = cv.getBoundingClientRect(); if (e.pointerType === 'pen') { lastPen = Date.now(); if (!Prefs.pencilOnly) { const first = !Prefs.pencilSeen; Prefs.pencilSeen = true; Prefs.pencilOnly = true; savePrefs(); setTouch(); if (first) toast('Apple Pencil detected. Only the pencil writes now; your finger and palm just scroll.'); } if (pid != null && pidT !== 'pen') { if (cur) { const k9 = S.indexOf(cur); if (k9 >= 0) { S.splice(k9, 1); UND.pop(); } } cur = null; pid = null; drag = null; erasing = null; lasso = null; render(); } }
+  cvR = cv.getBoundingClientRect(); if (e.pointerType === 'pen') { lastPen = window.qLastPen = Date.now(); if (!Prefs.pencilOnly) { const first = !Prefs.pencilSeen; Prefs.pencilSeen = true; Prefs.pencilOnly = true; savePrefs(); setTouch(); if (first) toast('Apple Pencil detected. Only the pencil writes now; your finger and palm just scroll.'); } if (pid != null && pidT !== 'pen') { if (cur) { const k9 = S.indexOf(cur); if (k9 >= 0) { S.splice(k9, 1); UND.pop(); } } cur = null; pid = null; drag = null; erasing = null; lasso = null; render(); } }
   else if (e.pointerType === 'touch' && (Date.now() - lastPen < 1500 || (e.width || 0) > 44)) return;
   { const p0 = pt(e); if (p0[0] < MP.LM - 2 && !(e.pointerType === 'touch' && Prefs.pencilOnly && F.tool !== 'text')) { e.preventDefault(); const li = Math.max(1, Math.round((p0[1] - MP.TOP + .1 * MP.GAP) / MP.GAP)); const on = !mpNumbersAuto(S, NBX).num[li]; NBX[li] = on ? 1 : 0; snap(); dirty = true; drawBg(); clearTimeout(svT); svT = setTimeout(flush, 120); if (!Prefs.mpNumTip) { Prefs.mpNumTip = 1; savePrefs(); toast(on ? 'Number added. Tap the same spot again to remove it.' : 'Number removed.'); } return; } }
   if ((F.tool === 'note' || F.tool === 'text') && tx) { e.preventDefault(); commitText(); return; }
@@ -7325,7 +7329,7 @@ async function backup() {
   flushAll(); toast('Preparing backup…');
   const all = await Store.all();
   if (all.settings) { all.settings = Object.assign({}, all.settings); delete all.settings.pinHash; delete all.settings.pinSalt; delete all.settings.pinLen; delete all.settings.lockType; delete all.settings.rec; }
-  let pf = {}; try { pf = JSON.parse(localStorage.getItem('dbk:prefs2') || '{}'); } catch (e) {} delete pf.pinHash; delete pf.pinSalt;
+  let pf = {}; try { pf = JSON.parse(localStorage.getItem('qw:prefs2') || '{}'); } catch (e) {} delete pf.pinHash; delete pf.pinSalt;
   const data = JSON.stringify({app:'daybook', v:4, exported:new Date().toISOString(), count:Object.keys(all).length, prefs:pf, docs:all}), name = (d0 => `Quill Backup ${ymd(d0)} ${p2(d0.getHours())}-${p2(d0.getMinutes())}-${p2(d0.getSeconds())}.json`)(new Date());
   if (dl) await dl.save({filename:name, data});
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'})); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
@@ -7346,7 +7350,7 @@ async function restore(file) {
  for (const id of ids) { const v = Object.assign({}, j.docs[id]); delete v._id; delete v._u;
   if (id === 'settings') { ['pinHash', 'pinSalt', 'pinLen', 'lockType', 'rec'].forEach(k => { delete v[k]; if (S[k] != null) v[k] = S[k]; }); Object.assign(S, v); await Store.set('settings', S); }
   else await Store.set(id, v); n++; if (n % 25 === 0) toast(`Importing ${n} of ${ids.length}…`); }
- if (j.prefs && typeof j.prefs === 'object') { try { const keep = {pencilSeen:Prefs.pencilSeen, pencilOnly:Prefs.pencilOnly}; const np = Object.assign({}, j.prefs, keep); localStorage.setItem('dbk:prefs2', JSON.stringify(np)); } catch (e) {} }
+ if (j.prefs && typeof j.prefs === 'object') { try { const keep = {pencilSeen:Prefs.pencilSeen, pencilOnly:Prefs.pencilOnly}; const np = Object.assign({}, j.prefs, keep); localStorage.setItem('qw:prefs2', JSON.stringify(np)); } catch (e) {} }
  toast('Imported ' + n + ' items. Reopening Quill…', 2500); setTimeout(() => location.reload(), 1200);
 }
 async function rebuildIndex(force) {
@@ -7370,7 +7374,7 @@ async function hash(pin, salt) {
  catch (e) { let h = 5381; for (const c of data) h = ((h * 33) ^ c) >>> 0; return 'f' + h.toString(16); }
 }
 /* wrong-attempt limit: after 5 misses, wait 30s, doubling to 5 min */
-const LF = { get() { try { return JSON.parse(localStorage.getItem('dbk:lf')) || {n:0, u:0}; } catch (e) { return {n:0, u:0}; } }, set(v) { try { localStorage.setItem('dbk:lf', JSON.stringify(v)); } catch (e) {} } };
+const LF = { get() { try { return JSON.parse(localStorage.getItem('qw:lf')) || {n:0, u:0}; } catch (e) { return {n:0, u:0}; } }, set(v) { try { localStorage.setItem('qw:lf', JSON.stringify(v)); } catch (e) {} } };
 const lockWait = () => Math.max(0, LF.get().u - Date.now());
 function lockFail() { const f = LF.get(); f.n++; if (f.n >= 5) f.u = Date.now() + Math.min(300, 30 * 2 ** (f.n - 5)) * 1000; LF.set(f); return f; }
 const lockOk = () => LF.set({n:0, u:0});
