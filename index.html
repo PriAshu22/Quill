@@ -2877,12 +2877,12 @@ function sortVal(key) { const v = key.slice(1); if (key[0] === 'b') return v; if
 
 /* ---------- Prefs (this device) ---------- */
 const Prefs = Object.assign({pencilOnly:false, pencilSeen:false, autoLock:1, tool:'pen', pal:true, theme:'auto', noHw:false,
- tools:{pen:{c:'#1c1c1e', s:2.4}, pencil:{c:'#48484a', s:2}, marker:{c:'#ffd60a', s:6}, text:{c:'#1c1c1e', s:28}, tape:{c:'#ffadc4', s:36}}, favs:[]}, (() => { try { return JSON.parse(localStorage.getItem('qw:prefs2') || '{}'); } catch (e) { return {}; } })());
+ tools:{pen:{c:'#1c1c1e', s:2.4}, pencil:{c:'#48484a', s:2}, marker:{c:'#ffd60a', s:6}, text:{c:'#1c1c1e', s:28}, tape:{c:'#ffadc4', s:36}}, favs:[]}, (() => { try { return JSON.parse(localStorage.getItem('dbk:prefs2') || '{}'); } catch (e) { return {}; } })());
 if (!Prefs.tools.text) Prefs.tools.text = {c:'#1c1c1e', s:28};
 if (!Prefs.tools.tape) Prefs.tools.tape = {c:'#ffadc4', s:36};
-if (!Prefs.premV) { Prefs.premV = 1; Prefs.theme = 'prem'; try { localStorage.setItem('qw:prefs2', JSON.stringify(Prefs)); } catch (e) {} }
+if (!Prefs.premV) { Prefs.premV = 1; Prefs.theme = 'prem'; try { localStorage.setItem('dbk:prefs2', JSON.stringify(Prefs)); } catch (e) {} }
 if (!Prefs.favs) Prefs.favs = [];
-const savePrefs = () => { try { localStorage.setItem('qw:prefs2', JSON.stringify(Prefs)); } catch (e) {} };
+const savePrefs = () => { try { localStorage.setItem('dbk:prefs2', JSON.stringify(Prefs)); } catch (e) {} };
 
 /* ---------- UI helpers ---------- */
 let toastT;
@@ -2940,7 +2940,7 @@ function toggleTheme() { const o = ['prem', 'light', 'grey', 'dark'], n = o[(o.i
 /* ---------- Device storage (IndexedDB) ---------- */
 const IDB = {
  db:null,
- open() { if (this.db) return Promise.resolve(true); return new Promise(res => { try { const r = indexedDB.open('quill-web', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => { this.db = r.result; res(true); }; r.onerror = () => res(false); } catch (e) { res(false); } }); },
+ open() { if (this.db) return Promise.resolve(true); return new Promise(res => { try { const r = indexedDB.open('daybook', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => { this.db = r.result; res(true); }; r.onerror = () => res(false); } catch (e) { res(false); } }); },
  get(k) { return new Promise(res => { try { const q = this.db.transaction('docs', 'readonly').objectStore('docs').get(k); q.onsuccess = () => res(q.result == null ? null : q.result); q.onerror = () => res(null); } catch (e) { res(null); } }); },
  put(k, v) { return new Promise((res, rej) => { try { const t = this.db.transaction('docs', 'readwrite'); t.objectStore('docs').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); } catch (e) { rej(e); } }); },
  all() { return new Promise(res => { const out = {}; try { const q = this.db.transaction('docs', 'readonly').objectStore('docs').openCursor(); q.onsuccess = () => { const c = q.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; q.onerror = () => res(out); } catch (e) { res(out); } }); }
@@ -2948,7 +2948,7 @@ const IDB = {
 async function goLocal() {
  Store.db = null; const ok = await IDB.open();
  if (ok) {
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('qw:d:')) { const id = k.slice(6); if (await IDB.get(id) == null) await IDB.put(id, JSON.parse(localStorage.getItem(k))); } } } catch (e) {}
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('dbk:d:')) { const id = k.slice(6); if (await IDB.get(id) == null) await IDB.put(id, JSON.parse(localStorage.getItem(k))); } } } catch (e) {}
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
  }
  setSync('local');
@@ -2958,8 +2958,8 @@ async function goLocal() {
 const Store = {
  db:null, uid:null, mem:new Map(), q:new Map(), errs:new Set(),
  path(id) { return 'data/users/' + this.uid + '/' + id; },
- cget(id) { try { const v = localStorage.getItem('qw:d:' + id); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
- cset(id, v) { try { if (v == null) localStorage.removeItem('qw:d:' + id); else localStorage.setItem('qw:d:' + id, JSON.stringify(v)); } catch (e) {} },
+ cget(id) { try { const v = localStorage.getItem('dbk:d:' + id); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+ cset(id, v) { try { if (v == null) localStorage.removeItem('dbk:d:' + id); else localStorage.setItem('dbk:d:' + id, JSON.stringify(v)); } catch (e) {} },
  async get(id) {
   if (this.mem.has(id)) return this.mem.get(id);
   let v = null;
@@ -2993,7 +2993,7 @@ const Store = {
   const out = {};
   if (this.db) { const qs = await this.db.collection('data/users/' + this.uid).get(); for (const d of qs.docs) { const v = d.data(); const id = d.id || v._id; if (id) out[id] = v; } }
   else if (IDB.db) Object.assign(out, await IDB.all());
-  else { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('qw:d:')) out[k.slice(6)] = JSON.parse(localStorage.getItem(k)); } } catch (e) {} }
+  else { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('dbk:d:')) out[k.slice(6)] = JSON.parse(localStorage.getItem(k)); } } catch (e) {} }
   return out;
  },
  forget(id) { this.mem.delete(id); }
@@ -3798,9 +3798,9 @@ function paintClock() {
 function daysLeft(n) { const dim = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(), y0 = new Date(n.getFullYear(), 0, 1), y1 = new Date(n.getFullYear() + 1, 0, 1), diy = Math.round((y1 - y0) / 864e5), doy = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - y0) / 864e5) + 1; return {m:dim - n.getDate() + 1, y:diy - doy + 1, mp:Math.round(n.getDate() / dim * 100), yp:Math.round(doy / diy * 100)}; }
 
 /* ---------- Pomodoro ---------- */
-const P = Object.assign({mode:'focus', snd:'calm', len:{focus:25, short:5, long:15}, endAt:0, left:25 * 60, running:false, cycles:0}, (() => { try { return JSON.parse(localStorage.getItem('qw:pomo') || '{}'); } catch (e) { return {}; } })());
+const P = Object.assign({mode:'focus', snd:'calm', len:{focus:25, short:5, long:15}, endAt:0, left:25 * 60, running:false, cycles:0}, (() => { try { return JSON.parse(localStorage.getItem('dbk:pomo') || '{}'); } catch (e) { return {}; } })());
 if (['rain', 'brown', 'waves'].includes(P.snd)) P.snd = 'calm';
-const savePomo = () => { try { localStorage.setItem('qw:pomo', JSON.stringify(P)); } catch (e) {} };
+const savePomo = () => { try { localStorage.setItem('dbk:pomo', JSON.stringify(P)); } catch (e) {} };
 let audio = null;
 const fmt = s => p2(Math.floor(s / 60)) + ':' + p2(s % 60);
 function pomoLeft() { return P.running ? Math.max(0, Math.ceil((P.endAt - Date.now()) / 1000)) : P.left; }
@@ -3949,14 +3949,14 @@ async function renderFocus() {
  if (log.length) { const ul = el('div', 'flog'); log.slice(-4).reverse().forEach(x => { const r = el('div'); r.append(el('span', '', new Date(x.at).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit', hour12:true})), el('b', '', x.n || 'Focus session')); ul.append(r); }); st.append(ul); }
  focusTick();
 }
-function rememberTask(t) { try { const a = JSON.parse(localStorage.getItem('qw:tasks') || '[]').filter(x => x !== t); a.unshift(t); localStorage.setItem('qw:tasks', JSON.stringify(a.slice(0, 60))); } catch (e) {} }
+function rememberTask(t) { try { const a = JSON.parse(localStorage.getItem('dbk:tasks') || '[]').filter(x => x !== t); a.unshift(t); localStorage.setItem('dbk:tasks', JSON.stringify(a.slice(0, 60))); } catch (e) {} }
 /* ---------- Autosuggest from past entries ---------- */
 function typedLines(filter) { const out = []; for (const k in SEARCH) { if (filter && !filter(k)) continue; const s2 = SEARCH[k]; [s2.t, s2.n].forEach(x => { if (x) x.split(/\n+/).forEach(l => { l = l.trim(); if (l.length >= 3 && l.length <= 90) out.push(l); }); }); } return out; }
 function suggestPool(kind) {
  let a = [];
  if (kind === 'goal') a = (KB ? KB.cards.map(c => c.t) : []).concat(typedLines(k => /^[yqmv]/.test(k)));
  else if (kind === 'step') a = KB ? KB.cards.flatMap(c => (c.steps || []).map(x => x.t)) : [];
- else if (kind === 'task') { try { a = JSON.parse(localStorage.getItem('qw:tasks') || '[]'); } catch (e) {} a = a.concat(KB ? KB.cards.filter(c => c.col !== 'done').flatMap(c => [c.t].concat((c.steps || []).filter(x => !x.d).map(x => x.t))) : []).concat(typedLines(k => k[0] === 'd')); }
+ else if (kind === 'task') { try { a = JSON.parse(localStorage.getItem('dbk:tasks') || '[]'); } catch (e) {} a = a.concat(KB ? KB.cards.filter(c => c.col !== 'done').flatMap(c => [c.t].concat((c.steps || []).filter(x => !x.d).map(x => x.t))) : []).concat(typedLines(k => k[0] === 'd')); }
  else if (kind === 'habit') a = (HAB ? HAB.list.map(h => h.n) : []).concat(['Drink 8 Glasses of Water', 'Morning Walk', 'Journal', 'Stretch for 10 Minutes', 'No Sugar', 'Sleep by 11 PM', 'Gratitude', 'Cold Shower', 'Deep Work', 'Read 20 Pages', 'No Phone After 10 PM', 'Take Vitamins']);
  else if (kind === 'note') { for (const m in DD) for (const k in DD[m].d) if (DD[m].d[k].n) a.push(...DD[m].d[k].n.split(/\n+/)); a = a.concat(typedLines(k => k[0] === 'd')); }
  else if (kind === 'text') a = typedLines();
@@ -7320,6 +7320,14 @@ async function qPackedData3() { const el0 = document.getElementById('qpdata3'); 
 async function qPackedData2() { const el0 = document.getElementById('qpdata2'); if (!el0 || typeof DecompressionStream === 'undefined') return; const pid = el0.dataset.pid; if (!pid || Prefs.pd2Done === pid) return;
  toast('Adding your 2025 notes…', 8000); let j; try { const bin = Uint8Array.from(atob(el0.textContent.trim()), c => c.charCodeAt(0)); const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); j = JSON.parse(txt); } catch (e) { return; }
  if (!j || !j.docs) return; const n = await qMergeImport(j, true); Prefs.pd2Done = pid; if (!Prefs.notesPaper) { Prefs.fn = Object.assign({}, Prefs.fn || {}, {paper:'notesA4'}); Prefs.notesPaper = 1; } savePrefs(); toast('Your 2025 notes are ready (' + n + ' items added).', 3500); setTimeout(() => location.reload(), 900); return true; }
+const qIsObj = x => x && typeof x === 'object' && !Array.isArray(x);
+function qMergeDoc(A, B) { let ch = false; for (const f of Object.keys(B)) { if (f[0] === '_') continue; const a = A[f], b = B[f]; if (a == null) { if (b != null) { A[f] = b; ch = true; } continue; } if (Array.isArray(a) && Array.isArray(b)) { if (!b.length) continue; if (a.every(x => x && x.id != null) && b.every(x => x && x.id != null)) { const ids = new Set(a.map(x => x.id)), add = b.filter(x => !ids.has(x.id)); if (add.length) { A[f] = a.concat(add); ch = true; } } else if (!a.length) { A[f] = b; ch = true; } } else if (qIsObj(a) && qIsObj(b)) { for (const kk of Object.keys(b)) if (a[kk] == null && b[kk] != null) { a[kk] = b[kk]; ch = true; } } } return ch; }
+async function qWebFix() { if (Prefs.qwFix) return false; Prefs.qwFix = 1; savePrefs(); let n = 0;
+ try { const db = await new Promise(res => { try { const r = indexedDB.open('quill-web'); r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} res(null); }; r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } });
+  if (db && db.objectStoreNames.contains('docs')) { const all = await new Promise(res => { const out = {}; try { const q = db.transaction('docs', 'readonly').objectStore('docs').openCursor(); q.onsuccess = () => { const c = q.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; q.onerror = () => res(out); } catch (e) { res(out); } });
+   for (const [k, v] of Object.entries(all)) { if (['settings', 'index', 'search', 'habits'].includes(k) || v == null) continue; const cur = await Store.get(k); if (cur == null) { await Store.set(k, v); n++; } else if (typeof cur === 'object' && typeof v === 'object' && qMergeDoc(cur, v)) { delete cur._id; delete cur._u; await Store.set(k, cur); n++; } } db.close(); } } catch (e) {}
+ try { await qNoSamples(); } catch (e) {}
+ if (n) { try { await rebuildIndex(false); } catch (e) {} } return n; }
 async function qPackedData() { const el0 = document.getElementById('qpdata'); if (!el0) return; let j; try { j = JSON.parse(el0.textContent); } catch (e) { return; } if (!j || !j.docs || Prefs.pdDone === j.pid) return;
  if (j.noSamples) { Prefs.smp = Object.assign({}, Prefs.smp || {}); Object.keys(SMP).concat(['money']).forEach(k => { Prefs.smp[k] = 5; }); Prefs.kbSmp = 1; Prefs.demoSeed = 1; Prefs.mpSeed = 2; savePrefs(); }
  const n = await qMergeImport(j, true); Prefs.pdDone = j.pid; savePrefs(); toast('Your entries are ready (' + n + ' items added).', 3500); setTimeout(() => location.reload(), 900); return true; }
@@ -7329,7 +7337,7 @@ async function backup() {
   flushAll(); toast('Preparing backup…');
   const all = await Store.all();
   if (all.settings) { all.settings = Object.assign({}, all.settings); delete all.settings.pinHash; delete all.settings.pinSalt; delete all.settings.pinLen; delete all.settings.lockType; delete all.settings.rec; }
-  let pf = {}; try { pf = JSON.parse(localStorage.getItem('qw:prefs2') || '{}'); } catch (e) {} delete pf.pinHash; delete pf.pinSalt;
+  let pf = {}; try { pf = JSON.parse(localStorage.getItem('dbk:prefs2') || '{}'); } catch (e) {} delete pf.pinHash; delete pf.pinSalt;
   const data = JSON.stringify({app:'daybook', v:4, exported:new Date().toISOString(), count:Object.keys(all).length, prefs:pf, docs:all}), name = (d0 => `Quill Backup ${ymd(d0)} ${p2(d0.getHours())}-${p2(d0.getMinutes())}-${p2(d0.getSeconds())}.json`)(new Date());
   if (dl) await dl.save({filename:name, data});
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'})); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
@@ -7350,7 +7358,7 @@ async function restore(file) {
  for (const id of ids) { const v = Object.assign({}, j.docs[id]); delete v._id; delete v._u;
   if (id === 'settings') { ['pinHash', 'pinSalt', 'pinLen', 'lockType', 'rec'].forEach(k => { delete v[k]; if (S[k] != null) v[k] = S[k]; }); Object.assign(S, v); await Store.set('settings', S); }
   else await Store.set(id, v); n++; if (n % 25 === 0) toast(`Importing ${n} of ${ids.length}…`); }
- if (j.prefs && typeof j.prefs === 'object') { try { const keep = {pencilSeen:Prefs.pencilSeen, pencilOnly:Prefs.pencilOnly}; const np = Object.assign({}, j.prefs, keep); localStorage.setItem('qw:prefs2', JSON.stringify(np)); } catch (e) {} }
+ if (j.prefs && typeof j.prefs === 'object') { try { const keep = {pencilSeen:Prefs.pencilSeen, pencilOnly:Prefs.pencilOnly}; const np = Object.assign({}, j.prefs, keep); localStorage.setItem('dbk:prefs2', JSON.stringify(np)); } catch (e) {} }
  toast('Imported ' + n + ' items. Reopening Quill…', 2500); setTimeout(() => location.reload(), 1200);
 }
 async function rebuildIndex(force) {
@@ -7374,7 +7382,7 @@ async function hash(pin, salt) {
  catch (e) { let h = 5381; for (const c of data) h = ((h * 33) ^ c) >>> 0; return 'f' + h.toString(16); }
 }
 /* wrong-attempt limit: after 5 misses, wait 30s, doubling to 5 min */
-const LF = { get() { try { return JSON.parse(localStorage.getItem('qw:lf')) || {n:0, u:0}; } catch (e) { return {n:0, u:0}; } }, set(v) { try { localStorage.setItem('qw:lf', JSON.stringify(v)); } catch (e) {} } };
+const LF = { get() { try { return JSON.parse(localStorage.getItem('dbk:lf')) || {n:0, u:0}; } catch (e) { return {n:0, u:0}; } }, set(v) { try { localStorage.setItem('dbk:lf', JSON.stringify(v)); } catch (e) {} } };
 const lockWait = () => Math.max(0, LF.get().u - Date.now());
 function lockFail() { const f = LF.get(); f.n++; if (f.n >= 5) f.u = Date.now() + Math.min(300, 30 * 2 ** (f.n - 5)) * 1000; LF.set(f); return f; }
 const lockOk = () => LF.set({n:0, u:0});
@@ -7677,6 +7685,7 @@ window.aurumSync = (ev, p) => { try {
  const sd = await Store.get('search'); if (sd && sd.p) SEARCH = Object.assign({}, sd.p);
  const ix = await Store.get('index'); if (ix && ix.p) INDEX = Object.assign({}, ix.p); else await rebuildIndex(false);
  if (!Prefs.a4Paper) { Prefs.fn = Object.assign({}, Prefs.fn || {}, {paper:'notesA4'}); Prefs.a4Paper = 1; Prefs.notesPaper = 1; savePrefs(); }
+ try { await qWebFix(); } catch (e) {}
  try { if (!(await qPackedData())) { if (!(await qPackedData2())) await qPackedData3(); } } catch (e) {}
  try { await mpIdx('dump'); } catch (e) {}
  await habits();
