@@ -225,7 +225,7 @@ body.pencil-only .paper canvas{touch-action:pan-y}
    <button class="ib" id="themeBtn" aria-label="Switch light or dark theme" title="Light or dark" hidden></button>
    <button class="ib" id="undoBtn" aria-label="Undo" title="Undo"></button>
    <button class="ib" id="redoBtn" aria-label="Redo" title="Redo"></button>
-   <button class="ib" id="stickyBtn" aria-label="Add sticky note" title="Sticky Note"></button>
+   <button class="ib" id="stickyBtn" aria-label="Add sticky note" title="Sticky Note" hidden style="display:none"></button>
    <button class="ib" id="markBtn" aria-label="Show or hide pencil tools" title="Pencil tools"></button>
    <button class="ib" id="moreBtn" aria-label="More options" title="More"></button>
   </div>
@@ -2764,6 +2764,16 @@ body.fn-hide .fn-float,body.fn-hide .fn-pop{display:none!important}
 .mp-listb{display:none!important}body.mp-full .mp-listb{display:inline-grid!important}
 body.mp-full.mp-listopen #list{display:flex!important;flex-direction:column;position:fixed!important;left:0;top:0;bottom:0;width:min(340px,88vw);z-index:96;overflow-y:auto;transform:none!important;visibility:visible!important;background:var(--side,#121214);box-shadow:0 0 50px rgba(0,0,0,.3);padding-top:env(safe-area-inset-top)}
 .mp-nav button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#stickyBtn{display:none!important}
+body.mp-full .mp-nav .mp-menu svg{color:#c9a24a!important}
+body.mp-full .mp-nav .mp-listb svg{color:#0a84ff!important}
+body.mp-full .mp-nav .mp-pent svg{color:#af52de!important}
+body.mp-full .mp-nav button[aria-label="Show calendar"] svg{color:#ff3b30!important}
+body.mp-full .mp-nav button[aria-label="Paper style"] svg{color:#34c759!important}
+body.mp-full .mp-nav button[aria-label="Pages"] svg{color:#ff9500!important}
+body.mp-full .mp-nav button[aria-label="Exit Full Page"] svg{color:#636366!important}
+body.mp-full .mp-nav .mp-pent:not(.on) svg{opacity:.45}
+body.mp-full .mp-nav button svg{stroke-width:2.2}
 </style>
 <div id="scrim" hidden></div>
 <div id="toast" role="status"></div>
@@ -5130,7 +5140,7 @@ async function openHw(MODE) {
    const up = ev => { if (ev.pointerId !== id) return; clearTimeout(t); cleanup(); if (!ro) return; b.classList.remove('reo'); delete fl.dataset.reorder; if (!rmv) { const k = b.dataset.k, pk = k === 'shape' ? 'shape' : k; const stop0 = e2 => { e2.stopPropagation(); e2.preventDefault(); }; addEventListener('click', stop0, {capture:true, once:true}); setTimeout(() => removeEventListener('click', stop0, true), 300); if (POPS[pk]) { if (F.tool !== k && !(k === 'shape' && F.tool === 'icon')) { if (k === 'er') F.prev = F.tool; commitText(); F.tool = k; savePrefs(); clearSel(); paintBar(); setTouch(); } setTimeout(() => openPop(pk, POPS[pk], TB[k]), 0); } return; } F.order = [...tools.children].map(x => x.dataset.k); savePrefs(); const stop = e2 => { e2.stopPropagation(); e2.preventDefault(); }; addEventListener('click', stop, {capture:true, once:true}); setTimeout(() => removeEventListener('click', stop, true), 300); toast('Toolbar order saved.', 1600); };
    addEventListener('pointermove', mv, {capture:true, passive:false}); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); }); }
  mpLongDrag(fl, (x, y, r) => { fl.style.left = Math.max(6, Math.min(innerWidth - r.width - 6, x)) + 'px'; fl.style.top = Math.max(6, Math.min(innerHeight - r.height - 6, y)) + 'px'; closePop(); }, () => { const r = fl.getBoundingClientRect(); F.pos = {x:r.left / innerWidth, y:r.top / innerHeight}; savePrefs(); });
- { let lt = 0; fl.addEventListener('pointerup', e => { if (fl.classList.contains('drag') || fl.dataset.reorder) { lt = 0; return; } const now = Date.now(); if (now - lt < 320) { lt = 0; if (!F.min && !e.target.closest('.fn-minb')) { autoMin = false; F.min = true; savePrefs(); closePop(); paintBar(); requestAnimationFrame(placeFl); } } else lt = now; }); }
+ { let lt = 0; fl.addEventListener('pointerup', e => { if (fl.classList.contains('drag') || fl.dataset.reorder) { lt = 0; return; } const now = Date.now(); if (now - lt < 320) { lt = 0; if (!e.target.closest('.fn-minb')) { const wasMin = !!(F.min || autoMin); autoMin = false; F.min = !wasMin; savePrefs(); closePop(); paintBar(); requestAnimationFrame(placeFl); } } else lt = now; }); }
  MP.fnMin = () => { autoMin = false; F.min = true; closePop(); paintBar(); requestAnimationFrame(placeFl); };
  minB.onclick = () => { if (autoMin) { autoMin = false; } else { F.min = !F.min; savePrefs(); } closePop(); paintBar(); requestAnimationFrame(placeFl); };
  /* the small toolbar opens with its arrow */
@@ -5625,7 +5635,7 @@ function h2Bar(card, f, before) { const b = el('div', 'h2-pb'), i = el('i'); b.a
 function h2Face(m) { const mouth = {5:'M8 13.5q4 4.5 8 0', 4:'M8.5 14q3.5 2.6 7 0', 3:'M8.5 15h7', 2:'M8.5 16q3.5-2.4 7 0', 1:'M8 16.8q4-4.2 8 0'}[m]; return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="var(--mc)"/><circle cx="8.6" cy="9.6" r="1.35" fill="#2a2110"/><circle cx="15.4" cy="9.6" r="1.35" fill="#2a2110"/><path d="' + mouth + '" fill="none" stroke="#2a2110" stroke-width="1.8" stroke-linecap="round"/></svg>'; }
 function fnTitleCase(s) { return String(s).replace(/(^|[\s(\["“\-\/])(\p{Ll})/gu, (m, p, c) => p + c.toUpperCase()); }
 function trkN(k) { const d = COLDATA[k]; if (!d || !Array.isArray(d)) return null; return k === 'series' ? d.filter(x => x.kind === 'Series').length : k === 'movies' ? d.filter(x => x.kind !== 'Series').length : d.length; }
-const APP_VERSION = '10.17.2', APP_DATE = '2 Jan 2027';
+const APP_VERSION = '10.17.3', APP_DATE = '2 Jan 2027';
 function openKindle() { const web = 'https://read.amazon.com';
  try { if (window.AndroidBridge && AndroidBridge.openApp) { AndroidBridge.openApp('com.amazon.kindle', 'https://play.google.com/store/apps/details?id=com.amazon.kindle'); return; } } catch (e) {}
  const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/.test(ua);
